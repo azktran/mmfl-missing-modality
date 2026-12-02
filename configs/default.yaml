@@ -1,0 +1,30 @@
+# Mọi tham số thí nghiệm đặt ở đây, không sửa cứng trong code.
+seed: 42
+dataset:
+  name: food101          # chốt ở nhiệm vụ R3
+  root: data/
+fl:
+  num_clients: 10
+  rounds: 50
+  clients_per_round: 10
+  local_epochs: 1
+  partition: dirichlet   # iid | dirichlet
+  alpha: 0.5             # chỉ dùng khi partition = dirichlet
+missing:
+  client_rate: 0.5       # tỉ lệ client bị thiếu modality (D1: 0.0, 0.3, 0.5, 0.7)
+  modality: text         # text | image | mixed
+model:
+  image_encoder: openai/clip-vit-base-patch32
+  text_encoder: openai/clip-vit-base-patch32
+  freeze_encoders: true
+  hidden_dim: 256
+train:
+  batch_size: 64
+  lr: 1.0e-3
+  optimizer: adam
+method:
+  name: fedavg           # fedavg | fedprox | adapter (phương pháp đề xuất)
+  fedprox_mu: 0.01
+logging:
+  wandb: false
+  project: mmfl-missing-modality

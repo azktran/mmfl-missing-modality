@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+# Notebooks
+.ipynb_checkpoints/
+# Data, checkpoints, logs (không đẩy lên GitHub; dữ liệu và model để trên HuggingFace)
+data/
+checkpoints/
+outputs/
+wandb/
+runs/
+results/*
+!results/.gitkeep
+*.pt
+*.ckpt
+*.safetensors
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
