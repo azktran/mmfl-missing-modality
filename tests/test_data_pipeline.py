@@ -57,9 +57,17 @@ class FakeClip:
         return np.arange(len(texts) * 512, dtype=float).reshape(len(texts), 512) + 1
 
 
-def test_extract_with_fake_encoder():
-    rows = [(Path(f"a{i}.jpg"), f"text {i}", "pho" if i % 2 else "bun") for i in range(5)]
-    img, txt, y, classes = ext.extract(rows, FakeClip(), batch_size=2, load_image=lambda p: None)
+def test_extract_with_fake_encoder_and_bad_image():
+    names = [f"pho_{i}.jpg" for i in range(5)]
+
+    def load(p):
+        if str(p).endswith("pho_3.jpg"):
+            raise OSError("hỏng")
+        return object()
+
+    img, txt, bad = ext.extract(names, [f"t{i}" for i in range(5)], lambda n: n, FakeClip(),
+                                batch_size=2, load_image=load, log=lambda *a: None)
     assert img.shape == (5, 512) and img.dtype == np.float16
-    assert np.allclose(np.linalg.norm(img.astype(float), axis=1), 1, atol=1e-2)
-    assert classes == ["bun", "pho"] and y.tolist() == [0, 1, 0, 1, 0]
+    assert bad == ["pho_3.jpg"] and float(np.abs(img[3].astype(float)).sum()) == 0
+    assert np.allclose(np.linalg.norm(img[[0, 1, 2, 4]].astype(float), axis=1), 1, atol=1e-2)
+    assert np.allclose(np.linalg.norm(txt.astype(float), axis=1), 1, atol=1e-2)

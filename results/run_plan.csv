@@ -1,117 +1,117 @@
 priority,rq,scenario,method,seed,est_cpu_minutes,cmd,status
-P0,RQ1,K2,centralized,0,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=centralized seed=0,todo
-P0,RQ1,K2,centralized,1,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=centralized seed=1,todo
-P0,RQ1,K2,centralized,2,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=centralized seed=2,todo
-P0,RQ1,K2,local,0,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=local seed=0,todo
-P0,RQ1,K2,local,1,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=local seed=1,todo
-P0,RQ1,K2,local,2,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=local seed=2,todo
-P0,RQ1,K2,uni_image,0,2.1,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=uni_image seed=0,todo
-P0,RQ1,K2,uni_image,1,2.1,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=uni_image seed=1,todo
-P0,RQ1,K2,uni_image,2,2.1,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=uni_image seed=2,todo
-P0,RQ1,K2,uni_text,0,2.1,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=uni_text seed=0,todo
-P0,RQ1,K2,uni_text,1,2.1,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=uni_text seed=1,todo
-P0,RQ1,K2,uni_text,2,2.1,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=uni_text seed=2,todo
-P0,RQ1,K2,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=fedavg seed=0,todo
-P0,RQ1,K2,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=fedavg seed=1,todo
-P0,RQ1,K2,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=fedavg seed=2,todo
-P0,RQ1,K2,fedprox,0,2.9,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=fedprox seed=0,todo
-P0,RQ1,K2,fedprox,1,2.9,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=fedprox seed=1,todo
-P0,RQ1,K2,fedprox,2,2.9,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=fedprox seed=2,todo
-P0,RQ1,K2,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter seed=0,todo
-P0,RQ1,K2,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter seed=1,todo
-P0,RQ1,K2,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter seed=2,todo
-P0,tune,K2,adapter_p0.1,0,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter_p0.1 seed=0,todo
-P0,tune,K2,adapter_p0.5,0,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter_p0.5 seed=0,todo
-P1,RQ1/RQ5,K0,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K0.yaml --set method.name=fedavg seed=0,todo
-P1,RQ1/RQ5,K0,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K0.yaml --set method.name=fedavg seed=1,todo
-P1,RQ1/RQ5,K0,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K0.yaml --set method.name=fedavg seed=2,todo
-P1,RQ1/RQ5,K0,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K0.yaml --set method.name=adapter seed=0,todo
-P1,RQ1/RQ5,K0,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K0.yaml --set method.name=adapter seed=1,todo
-P1,RQ1/RQ5,K0,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K0.yaml --set method.name=adapter seed=2,todo
-P1,RQ1/RQ5,K1,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K1.yaml --set method.name=fedavg seed=0,todo
-P1,RQ1/RQ5,K1,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K1.yaml --set method.name=fedavg seed=1,todo
-P1,RQ1/RQ5,K1,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K1.yaml --set method.name=fedavg seed=2,todo
-P1,RQ1/RQ5,K1,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K1.yaml --set method.name=adapter seed=0,todo
-P1,RQ1/RQ5,K1,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K1.yaml --set method.name=adapter seed=1,todo
-P1,RQ1/RQ5,K1,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K1.yaml --set method.name=adapter seed=2,todo
-P1,RQ1/RQ5,K3,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K3.yaml --set method.name=fedavg seed=0,todo
-P1,RQ1/RQ5,K3,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K3.yaml --set method.name=fedavg seed=1,todo
-P1,RQ1/RQ5,K3,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K3.yaml --set method.name=fedavg seed=2,todo
-P1,RQ1/RQ5,K3,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K3.yaml --set method.name=adapter seed=0,todo
-P1,RQ1/RQ5,K3,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K3.yaml --set method.name=adapter seed=1,todo
-P1,RQ1/RQ5,K3,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K3.yaml --set method.name=adapter seed=2,todo
-P1,RQ3,K2,adapter_nodrop,0,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=0,todo
-P1,RQ3,K2,adapter_nodrop,1,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=1,todo
-P1,RQ3,K2,adapter_nodrop,2,2.6,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=2,todo
-P1,RQ3,K2,adapter_noadapter,0,2.4,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=0,todo
-P1,RQ3,K2,adapter_noadapter,1,2.4,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=1,todo
-P1,RQ3,K2,adapter_noadapter,2,2.4,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=2,todo
-P1,RQ6,N1,retrain,0,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=retrain seed=0,todo
-P1,RQ6,N1,retrain,1,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=retrain seed=1,todo
-P1,RQ6,N1,retrain,2,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=retrain seed=2,todo
-P1,RQ6,N1,naive,0,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=naive seed=0,todo
-P1,RQ6,N1,naive,1,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=naive seed=1,todo
-P1,RQ6,N1,naive,2,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=naive seed=2,todo
-P1,RQ6,N1,ad_extend,0,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=ad_extend seed=0,todo
-P1,RQ6,N1,ad_extend,1,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=ad_extend seed=1,todo
-P1,RQ6,N1,ad_extend,2,2.6,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=ad_extend seed=2,todo
-P1,RQ7,K2,meta_adapter,0,5.3,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=meta_adapter seed=0,todo
-P1,RQ7,K2,meta_adapter,1,5.3,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=meta_adapter seed=1,todo
-P1,RQ7,K2,meta_adapter,2,5.3,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=meta_adapter seed=2,todo
-P1,RQ7,N1,meta_adapter,0,5.3,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=meta_adapter seed=0,todo
-P1,RQ7,N1,meta_adapter,1,5.3,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=meta_adapter seed=1,todo
-P1,RQ7,N1,meta_adapter,2,5.3,python scripts/run_experiment.py --config configs/exp/N1.yaml --set method.name=meta_adapter seed=2,todo
-P2,RQ4,K4,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K4.yaml --set method.name=fedavg seed=0,todo
-P2,RQ4,K4,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K4.yaml --set method.name=fedavg seed=1,todo
-P2,RQ4,K4,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K4.yaml --set method.name=fedavg seed=2,todo
-P2,RQ4,K4,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K4.yaml --set method.name=adapter seed=0,todo
-P2,RQ4,K4,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K4.yaml --set method.name=adapter seed=1,todo
-P2,RQ4,K4,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K4.yaml --set method.name=adapter seed=2,todo
-P2,RQ4,K5,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=fedavg seed=0,todo
-P2,RQ4,K5,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=fedavg seed=1,todo
-P2,RQ4,K5,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=fedavg seed=2,todo
-P2,RQ4,K5,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=adapter seed=0,todo
-P2,RQ4,K5,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=adapter seed=1,todo
-P2,RQ4,K5,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=adapter seed=2,todo
-P2,RQ4,K6,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K6.yaml --set method.name=fedavg seed=0,todo
-P2,RQ4,K6,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K6.yaml --set method.name=fedavg seed=1,todo
-P2,RQ4,K6,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K6.yaml --set method.name=fedavg seed=2,todo
-P2,RQ4,K6,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K6.yaml --set method.name=adapter seed=0,todo
-P2,RQ4,K6,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K6.yaml --set method.name=adapter seed=1,todo
-P2,RQ4,K6,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K6.yaml --set method.name=adapter seed=2,todo
-P2,RQ4,K7,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K7.yaml --set method.name=fedavg seed=0,todo
-P2,RQ4,K7,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K7.yaml --set method.name=fedavg seed=1,todo
-P2,RQ4,K7,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K7.yaml --set method.name=fedavg seed=2,todo
-P2,RQ4,K7,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K7.yaml --set method.name=adapter seed=0,todo
-P2,RQ4,K7,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K7.yaml --set method.name=adapter seed=1,todo
-P2,RQ4,K7,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K7.yaml --set method.name=adapter seed=2,todo
-P2,RQ4,K8,fedavg,0,2.6,python scripts/run_experiment.py --config configs/exp/K8.yaml --set method.name=fedavg seed=0,todo
-P2,RQ4,K8,fedavg,1,2.6,python scripts/run_experiment.py --config configs/exp/K8.yaml --set method.name=fedavg seed=1,todo
-P2,RQ4,K8,fedavg,2,2.6,python scripts/run_experiment.py --config configs/exp/K8.yaml --set method.name=fedavg seed=2,todo
-P2,RQ4,K8,adapter,0,2.6,python scripts/run_experiment.py --config configs/exp/K8.yaml --set method.name=adapter seed=0,todo
-P2,RQ4,K8,adapter,1,2.6,python scripts/run_experiment.py --config configs/exp/K8.yaml --set method.name=adapter seed=1,todo
-P2,RQ4,K8,adapter,2,2.6,python scripts/run_experiment.py --config configs/exp/K8.yaml --set method.name=adapter seed=2,todo
-P2,RQ6,N2,retrain,0,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=retrain seed=0,todo
-P2,RQ6,N2,retrain,1,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=retrain seed=1,todo
-P2,RQ6,N2,retrain,2,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=retrain seed=2,todo
-P2,RQ6,N2,naive,0,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=naive seed=0,todo
-P2,RQ6,N2,naive,1,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=naive seed=1,todo
-P2,RQ6,N2,naive,2,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=naive seed=2,todo
-P2,RQ6,N2,ad_extend,0,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=ad_extend seed=0,todo
-P2,RQ6,N2,ad_extend,1,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=ad_extend seed=1,todo
-P2,RQ6,N2,ad_extend,2,2.6,python scripts/run_experiment.py --config configs/exp/N2.yaml --set method.name=ad_extend seed=2,todo
-P2,RQ6,N3,retrain,0,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=retrain seed=0,todo
-P2,RQ6,N3,retrain,1,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=retrain seed=1,todo
-P2,RQ6,N3,retrain,2,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=retrain seed=2,todo
-P2,RQ6,N3,naive,0,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=naive seed=0,todo
-P2,RQ6,N3,naive,1,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=naive seed=1,todo
-P2,RQ6,N3,naive,2,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=naive seed=2,todo
-P2,RQ6,N3,ad_extend,0,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=ad_extend seed=0,todo
-P2,RQ6,N3,ad_extend,1,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=ad_extend seed=1,todo
-P2,RQ6,N3,ad_extend,2,2.6,python scripts/run_experiment.py --config configs/exp/N3.yaml --set method.name=ad_extend seed=2,todo
-P2,baseline,K2,pmcmfl,0,3.4,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=pmcmfl seed=0,todo
-P2,baseline,K2,pmcmfl,1,3.4,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=pmcmfl seed=1,todo
-P2,baseline,K2,pmcmfl,2,3.4,python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=pmcmfl seed=2,todo
-P2,baseline,K5,pmcmfl,0,3.4,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=pmcmfl seed=0,todo
-P2,baseline,K5,pmcmfl,1,3.4,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=pmcmfl seed=1,todo
-P2,baseline,K5,pmcmfl,2,3.4,python scripts/run_experiment.py --config configs/exp/K5.yaml --set method.name=pmcmfl seed=2,todo
+P0,RQ1,K2,centralized,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=centralized seed=0,todo
+P0,RQ1,K2,centralized,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=centralized seed=1,todo
+P0,RQ1,K2,centralized,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=centralized seed=2,todo
+P0,RQ1,K2,local,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=local seed=0,todo
+P0,RQ1,K2,local,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=local seed=1,todo
+P0,RQ1,K2,local,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=local seed=2,todo
+P0,RQ1,K2,uni_image,0,2.1,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=uni_image seed=0,todo
+P0,RQ1,K2,uni_image,1,2.1,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=uni_image seed=1,todo
+P0,RQ1,K2,uni_image,2,2.1,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=uni_image seed=2,todo
+P0,RQ1,K2,uni_text,0,2.1,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=uni_text seed=0,todo
+P0,RQ1,K2,uni_text,1,2.1,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=uni_text seed=1,todo
+P0,RQ1,K2,uni_text,2,2.1,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=uni_text seed=2,todo
+P0,RQ1,K2,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=fedavg seed=0,todo
+P0,RQ1,K2,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=fedavg seed=1,todo
+P0,RQ1,K2,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=fedavg seed=2,todo
+P0,RQ1,K2,fedprox,0,2.9,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=fedprox seed=0,todo
+P0,RQ1,K2,fedprox,1,2.9,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=fedprox seed=1,todo
+P0,RQ1,K2,fedprox,2,2.9,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=fedprox seed=2,todo
+P0,RQ1,K2,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter seed=0,todo
+P0,RQ1,K2,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter seed=1,todo
+P0,RQ1,K2,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter seed=2,todo
+P0,tune,K2,adapter_p0.1,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter_p0.1 seed=0,todo
+P0,tune,K2,adapter_p0.5,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter_p0.5 seed=0,todo
+P1,RQ1/RQ5,K0,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K0.yaml --set method.name=fedavg seed=0,todo
+P1,RQ1/RQ5,K0,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K0.yaml --set method.name=fedavg seed=1,todo
+P1,RQ1/RQ5,K0,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K0.yaml --set method.name=fedavg seed=2,todo
+P1,RQ1/RQ5,K0,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K0.yaml --set method.name=adapter seed=0,todo
+P1,RQ1/RQ5,K0,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K0.yaml --set method.name=adapter seed=1,todo
+P1,RQ1/RQ5,K0,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K0.yaml --set method.name=adapter seed=2,todo
+P1,RQ1/RQ5,K1,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K1.yaml --set method.name=fedavg seed=0,todo
+P1,RQ1/RQ5,K1,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K1.yaml --set method.name=fedavg seed=1,todo
+P1,RQ1/RQ5,K1,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K1.yaml --set method.name=fedavg seed=2,todo
+P1,RQ1/RQ5,K1,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K1.yaml --set method.name=adapter seed=0,todo
+P1,RQ1/RQ5,K1,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K1.yaml --set method.name=adapter seed=1,todo
+P1,RQ1/RQ5,K1,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K1.yaml --set method.name=adapter seed=2,todo
+P1,RQ1/RQ5,K3,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K3.yaml --set method.name=fedavg seed=0,todo
+P1,RQ1/RQ5,K3,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K3.yaml --set method.name=fedavg seed=1,todo
+P1,RQ1/RQ5,K3,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K3.yaml --set method.name=fedavg seed=2,todo
+P1,RQ1/RQ5,K3,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K3.yaml --set method.name=adapter seed=0,todo
+P1,RQ1/RQ5,K3,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K3.yaml --set method.name=adapter seed=1,todo
+P1,RQ1/RQ5,K3,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K3.yaml --set method.name=adapter seed=2,todo
+P1,RQ3,K2,adapter_nodrop,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=0,todo
+P1,RQ3,K2,adapter_nodrop,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=1,todo
+P1,RQ3,K2,adapter_nodrop,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=2,todo
+P1,RQ3,K2,adapter_noadapter,0,2.4,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=0,todo
+P1,RQ3,K2,adapter_noadapter,1,2.4,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=1,todo
+P1,RQ3,K2,adapter_noadapter,2,2.4,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=2,todo
+P1,RQ6,N1,retrain,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=retrain seed=0,todo
+P1,RQ6,N1,retrain,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=retrain seed=1,todo
+P1,RQ6,N1,retrain,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=retrain seed=2,todo
+P1,RQ6,N1,naive,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=naive seed=0,todo
+P1,RQ6,N1,naive,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=naive seed=1,todo
+P1,RQ6,N1,naive,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=naive seed=2,todo
+P1,RQ6,N1,ad_extend,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=ad_extend seed=0,todo
+P1,RQ6,N1,ad_extend,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=ad_extend seed=1,todo
+P1,RQ6,N1,ad_extend,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=ad_extend seed=2,todo
+P1,RQ7,K2,meta_adapter,0,5.3,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=meta_adapter seed=0,todo
+P1,RQ7,K2,meta_adapter,1,5.3,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=meta_adapter seed=1,todo
+P1,RQ7,K2,meta_adapter,2,5.3,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=meta_adapter seed=2,todo
+P1,RQ7,N1,meta_adapter,0,5.3,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=meta_adapter seed=0,todo
+P1,RQ7,N1,meta_adapter,1,5.3,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=meta_adapter seed=1,todo
+P1,RQ7,N1,meta_adapter,2,5.3,python scripts/run_experiment.py --feats feats --config configs/exp/N1.yaml --set method.name=meta_adapter seed=2,todo
+P2,RQ4,K4,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K4.yaml --set method.name=fedavg seed=0,todo
+P2,RQ4,K4,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K4.yaml --set method.name=fedavg seed=1,todo
+P2,RQ4,K4,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K4.yaml --set method.name=fedavg seed=2,todo
+P2,RQ4,K4,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K4.yaml --set method.name=adapter seed=0,todo
+P2,RQ4,K4,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K4.yaml --set method.name=adapter seed=1,todo
+P2,RQ4,K4,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K4.yaml --set method.name=adapter seed=2,todo
+P2,RQ4,K5,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=fedavg seed=0,todo
+P2,RQ4,K5,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=fedavg seed=1,todo
+P2,RQ4,K5,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=fedavg seed=2,todo
+P2,RQ4,K5,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=adapter seed=0,todo
+P2,RQ4,K5,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=adapter seed=1,todo
+P2,RQ4,K5,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=adapter seed=2,todo
+P2,RQ4,K6,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K6.yaml --set method.name=fedavg seed=0,todo
+P2,RQ4,K6,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K6.yaml --set method.name=fedavg seed=1,todo
+P2,RQ4,K6,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K6.yaml --set method.name=fedavg seed=2,todo
+P2,RQ4,K6,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K6.yaml --set method.name=adapter seed=0,todo
+P2,RQ4,K6,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K6.yaml --set method.name=adapter seed=1,todo
+P2,RQ4,K6,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K6.yaml --set method.name=adapter seed=2,todo
+P2,RQ4,K7,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K7.yaml --set method.name=fedavg seed=0,todo
+P2,RQ4,K7,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K7.yaml --set method.name=fedavg seed=1,todo
+P2,RQ4,K7,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K7.yaml --set method.name=fedavg seed=2,todo
+P2,RQ4,K7,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K7.yaml --set method.name=adapter seed=0,todo
+P2,RQ4,K7,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K7.yaml --set method.name=adapter seed=1,todo
+P2,RQ4,K7,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K7.yaml --set method.name=adapter seed=2,todo
+P2,RQ4,K8,fedavg,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K8.yaml --set method.name=fedavg seed=0,todo
+P2,RQ4,K8,fedavg,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K8.yaml --set method.name=fedavg seed=1,todo
+P2,RQ4,K8,fedavg,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K8.yaml --set method.name=fedavg seed=2,todo
+P2,RQ4,K8,adapter,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K8.yaml --set method.name=adapter seed=0,todo
+P2,RQ4,K8,adapter,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K8.yaml --set method.name=adapter seed=1,todo
+P2,RQ4,K8,adapter,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/K8.yaml --set method.name=adapter seed=2,todo
+P2,RQ6,N2,retrain,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=retrain seed=0,todo
+P2,RQ6,N2,retrain,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=retrain seed=1,todo
+P2,RQ6,N2,retrain,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=retrain seed=2,todo
+P2,RQ6,N2,naive,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=naive seed=0,todo
+P2,RQ6,N2,naive,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=naive seed=1,todo
+P2,RQ6,N2,naive,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=naive seed=2,todo
+P2,RQ6,N2,ad_extend,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=ad_extend seed=0,todo
+P2,RQ6,N2,ad_extend,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=ad_extend seed=1,todo
+P2,RQ6,N2,ad_extend,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N2.yaml --set method.name=ad_extend seed=2,todo
+P2,RQ6,N3,retrain,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=retrain seed=0,todo
+P2,RQ6,N3,retrain,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=retrain seed=1,todo
+P2,RQ6,N3,retrain,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=retrain seed=2,todo
+P2,RQ6,N3,naive,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=naive seed=0,todo
+P2,RQ6,N3,naive,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=naive seed=1,todo
+P2,RQ6,N3,naive,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=naive seed=2,todo
+P2,RQ6,N3,ad_extend,0,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=ad_extend seed=0,todo
+P2,RQ6,N3,ad_extend,1,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=ad_extend seed=1,todo
+P2,RQ6,N3,ad_extend,2,2.6,python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=ad_extend seed=2,todo
+P2,baseline,K2,pmcmfl,0,3.4,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=pmcmfl seed=0,todo
+P2,baseline,K2,pmcmfl,1,3.4,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=pmcmfl seed=1,todo
+P2,baseline,K2,pmcmfl,2,3.4,python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=pmcmfl seed=2,todo
+P2,baseline,K5,pmcmfl,0,3.4,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=pmcmfl seed=0,todo
+P2,baseline,K5,pmcmfl,1,3.4,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=pmcmfl seed=1,todo
+P2,baseline,K5,pmcmfl,2,3.4,python scripts/run_experiment.py --feats feats --config configs/exp/K5.yaml --set method.name=pmcmfl seed=2,todo

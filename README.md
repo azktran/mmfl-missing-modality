@@ -7,37 +7,62 @@ Mã nguồn cho project nghiên cứu: huấn luyện liên kết (federated lea
 ## Cấu trúc thư mục
 
 ```
-configs/            file YAML cho từng thí nghiệm
-scripts/            điểm vào: tải dữ liệu, chạy thí nghiệm, vẽ bảng/hình
+configs/default.yaml      mọi tham số mặc định
+configs/exp/K0–K8, N1–N3  12 kịch bản (thiếu modality; modality mới xuất hiện giữa chừng)
+scripts/                  fetch_upmc_metadata · extract_embeddings · prepare_data · run_experiment · run_plan
+                          make_table · make_figures · benchmark_round · make_run_plan
 src/mmfl/
-  data/             tải dữ liệu, chia client, mặt nạ thiếu modality
-  fl/               khung federated (Flower), hàm gộp phía server
-  models/           encoder + fusion + head
-  methods/          baseline (FedAvg, FedProx) và phương pháp đề xuất
-  utils/            seed, đọc config, logging
-tests/              kiểm thử (pytest)
-results/            bảng và hình sinh ra (không commit)
+  data/                   nạp embedding, chia client, lịch modality
+  fl/simulator.py         mô phỏng FL tuần tự + gộp FedAvg (có bản theo modality)
+  models/reference.py     adapter dư + fusion + head; prototype completion; modality dropout
+  methods/registry.py     16 phương pháp/biến thể = tổ hợp tuỳ chọn trên cùng simulator
+  eval/metrics.py         acc, macro-F1, Drop, Ret, Gap, round/byte tới ngưỡng
+  runner.py               config → split → simulator → một dòng JSONL
+notebooks/kaggle_full_pipeline.ipynb   chạy toàn bộ trên Kaggle (GPU miễn phí)
+docs/                     baselines, evaluation, data_pipeline, compute_budget, new_modality, scenarios
+results/                  run_plan.csv, thống kê split, bảng/hình (results/synthetic/ = chạy thử, KHÔNG phải kết quả)
 ```
 
 ## Cài đặt
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/azktran/mmfl-missing-modality
 cd mmfl-missing-modality
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
-pip install -e .
-pre-commit install
-pytest
+pip install -r requirements.txt && pip install -e .
+pytest                      # 40+ test, khoảng 20 giây trên CPU
 ```
 
-## Chạy thí nghiệm
+## Tái lập toàn bộ kết quả
+
+Cách nhanh nhất: mở `notebooks/kaggle_full_pipeline.ipynb` trên Kaggle (GPU + Internet + thêm dataset UPMC Food-101), Run All.
+Chạy tay từng bước:
 
 ```bash
-python scripts/run_experiment.py --config configs/default.yaml
+python scripts/fetch_upmc_metadata.py --out data/upmc_meta            # nhãn + chữ (67.972 train / 22.716 test)
+python scripts/extract_embeddings.py --images <thư mục images> --meta data/upmc_meta --out feats   # cần GPU
+python scripts/prepare_data.py --labels feats/train_y.npy --scenarios configs/exp/*.yaml
+python scripts/run_plan.py --feats feats --priority P0 P1 P2 --out results/runs.jsonl   # 116 lần chạy, chạy tiếp được
+python scripts/make_table.py results/runs.jsonl --outdir results/tables              # summary.md + main.tex
+python scripts/make_figures.py results/runs.jsonl --outdir results/figures           # missing_rate, new_modality, alpha, comm
 ```
 
-Hướng dẫn tái lập từng bảng trong paper sẽ được bổ sung ở nhiệm vụ I9.
+Một lần chạy lẻ:
+
+```bash
+python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter seed=0 -v
+```
+
+Thử code khi chưa có embedding thật (embedding GIẢ trên nhãn thật, không phải kết quả):
+
+```bash
+python scripts/run_plan.py --synthetic --set fl.rounds=6 --n_t0 3 --out results/synthetic/runs.jsonl
+```
+
+| Bảng/hình trong bài | Lệnh sinh ra |
+|---|---|
+| Bảng chính (RQ1, K2) | `make_table.py` → `results/tables/main.tex` |
+| Tỉ lệ thiếu, độ lệch dữ liệu, chi phí truyền, RQ6 | `make_table.py` → `summary.md`; `make_figures.py` |
+| Hình modality mới (RQ6) | `make_figures.py` → `new_modality.pdf` |
 
 ## Đóng góp
 

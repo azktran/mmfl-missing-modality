@@ -1,15 +1,14 @@
-"""Điểm vào chạy một thí nghiệm.
+"""Chạy MỘT thí nghiệm và ghi một dòng vào results/runs.jsonl.
 
-Ví dụ:
-    python scripts/run_experiment.py --config configs/exp/K2.yaml --set method.name=adapter seed=1
+  python scripts/run_experiment.py --config configs/exp/K2.yaml --feats feats --set method.name=adapter seed=1
+  python scripts/run_experiment.py --config configs/exp/K2.yaml --synthetic --set fl.rounds=5   # thử code
 """
 
 import argparse
 
 import yaml
 
-from mmfl.utils.config import load_config
-from mmfl.utils.seed import set_seed
+from mmfl.runner import append_jsonl, load_data, pick_device, run_one
 
 
 def parse_sets(items):
@@ -22,15 +21,24 @@ def parse_sets(items):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/default.yaml")
-    parser.add_argument("--set", nargs="*", default=[], help="ghi đè dạng khóa.con=giá_trị")
-    args = parser.parse_args()
-    cfg = load_config(args.config, parse_sets(args.set))
-    set_seed(cfg["seed"])
-    # TODO(I1, I3, I4): dựng client theo cfg + data/splits/<kịch bản>/seed<k>.json, chạy FL, ghi JSONL cho make_table.py.
-    print(f"Loaded config: scenario={cfg.get('scenario', {}).get('id', '-')}, "
-          f"method={cfg['method']['name']}, seed={cfg['seed']}, clients={cfg['fl']['num_clients']}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="configs/exp/K2.yaml")
+    ap.add_argument("--set", nargs="*", default=[], help="ghi đè dạng khóa.con=giá_trị")
+    ap.add_argument("--feats", default=None, help="thư mục embedding thật")
+    ap.add_argument("--synthetic", action="store_true", help="embedding giả trên nhãn thật (chỉ thử code)")
+    ap.add_argument("--labels", default="data/upmc_meta")
+    ap.add_argument("--out", default="results/runs.jsonl")
+    ap.add_argument("--device", default="auto")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    a = ap.parse_args()
+    if not a.feats and not a.synthetic:
+        ap.error("cần --feats <thư mục> hoặc --synthetic")
+    train, test = load_data(a.feats, a.labels)
+    res = run_one(a.config, parse_sets(a.set), train, test, pick_device(a.device), verbose=a.verbose)
+    append_jsonl(a.out, res)
+    f = res["final"]
+    print(f"{res['scenario']} {res['method']} seed{res['seed']}: full {f['full']['acc']:.2f} | "
+          f"ảnh {f['image_only']['acc']:.2f} | chữ {f['text_only']['acc']:.2f} | gap {res['gap']} | {res['time_s']}s")
 
 
 if __name__ == "__main__":

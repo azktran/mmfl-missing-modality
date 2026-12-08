@@ -22,7 +22,7 @@ huấn luyện / chấm điểm
   số lần bốc lại ghi trong file split (`dirichlet_retries`) để báo cáo.
 - File split là thứ được công bố cùng code ("client partitions") để người khác tái lập.
 
-## Thử trên nhãn giả (08/12/2026)
+## Thử trên nhãn giả (08/12/2026, trước khi có nhãn thật)
 
 Chưa có dữ liệu thật trong máy chạy, nên chạy `prepare_data.py --synthetic` với 67.988 nhãn ngẫu nhiên đều 101 lớp
 (kích thước gần đúng của UPMC Food-101 train, cần kiểm lại). 12 kịch bản × 3 seed sinh trong khoảng 1 giây.
@@ -43,3 +43,11 @@ Với 101 lớp và 10 client, α = 0,5 vẫn để mỗi client có ít nhất 
 - [ ] Tải UPMC Food-101, kiểm tra thứ tự cột CSV và cấu trúc thư mục ảnh, sửa `COLS` nếu cần.
 - [ ] Chạy `extract_embeddings.py` trên Colab (ước tính dưới 1 giờ GPU cho khoảng 90 nghìn cặp), đẩy `feats/` lên HuggingFace.
 - [ ] Chạy lại `prepare_data.py` với nhãn thật, ghi bảng thống kê vào phần Setup của bài.
+
+## Cập nhật: nhãn thật (08/12/2026, phần 3)
+
+`scripts/fetch_upmc_metadata.py` lấy danh sách mẫu và chữ của UPMC Food-101 từ repo missing_aware_prompts (giao thức Fed-PRIME dùng).
+Gộp val vào train, bỏ mẫu không có chữ: **67.972 train, 22.716 test, 101 lớp, 591–713 mẫu train mỗi lớp**.
+File chia client cho 12 kịch bản × 3 seed đã sinh từ nhãn thật: thống kê ở `results/split_stats.csv`.
+`extract_embeddings.py` nay đọc thẳng metadata này (ảnh ở `images/{train,test}/<lớp>/<tên>`), đọc ảnh song song,
+ảnh hỏng được ghi lại và để vector 0 (giữ nguyên chỉ số mẫu).

@@ -1,0 +1,145 @@
+"""Hình cho bài (I8, I10). Mỗi phương pháp giữ MỘT màu cố định ở mọi hình; có marker + nhãn cuối đường
+để không phụ thuộc màu (màu cam/xanh ngọc/vàng có độ tương phản thấp trên nền trắng).
+
+  python scripts/make_figures.py results/runs.jsonl --outdir results/figures
+Sinh: missing_rate.pdf, new_modality.pdf, alpha.pdf, comm.pdf (+ .png để xem nhanh).
+"""
+
+import argparse
+import collections
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+COLOR = {"fedavg": "#257de0", "adapter": "#f47230", "meta_adapter": "#00b894", "pmcmfl": "#f2a600",
+         "retrain": "#257de0", "naive": "#6a4ce2", "ad_extend": "#f47230"}
+MARK = {"fedavg": "o", "adapter": "s", "meta_adapter": "^", "pmcmfl": "D", "retrain": "o", "naive": "v",
+        "ad_extend": "s"}
+LABEL = {"fedavg": "FedAvg-0", "adapter": "AD (đề xuất)", "meta_adapter": "Meta-Adapter", "pmcmfl": "PmcmFL-style",
+         "retrain": "Retrain", "naive": "Naive", "ad_extend": "AD-mở rộng"}
+TEXT, GRID = "#333333", "#e6e6e6"
+
+
+def style(ax, title, xlabel, ylabel):
+    ax.set_title(title, color=TEXT, fontsize=11, loc="left")
+    ax.set_xlabel(xlabel, color=TEXT)
+    ax.set_ylabel(ylabel, color=TEXT)
+    ax.grid(True, color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color("#999999")
+    ax.tick_params(colors=TEXT)
+
+
+def ms(vals):
+    v = np.asarray([x for x in vals if x is not None], float)
+    return (v.mean(), v.std(ddof=1) if len(v) > 1 else 0.0) if len(v) else (np.nan, 0.0)
+
+
+def end_label(ax, x, y, m):
+    ax.annotate(LABEL.get(m, m), (x, y), xytext=(6, 0), textcoords="offset points", va="center",
+                fontsize=8.5, color=TEXT)
+
+
+def save(fig, out, name, synth):
+    if synth:
+        fig.text(0.99, 0.01, "EMBEDDING GIẢ — không dùng cho bài", ha="right", va="bottom", fontsize=8, color="#c00")
+    fig.tight_layout()
+    fig.savefig(out / f"{name}.pdf")
+    fig.savefig(out / f"{name}.png", dpi=150)
+    plt.close(fig)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("runs")
+    ap.add_argument("--outdir", default="results/figures")
+    a = ap.parse_args()
+    runs = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
+    g = collections.defaultdict(list)
+    for r in runs:
+        g[(r["scenario"], r["method"])].append(r)
+    out = Path(a.outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    synth = any(r.get("synthetic") for r in runs)
+    made = []
+
+    # 1) RQ1: accuracy khi thiếu chữ theo tỉ lệ client thiếu
+    rates = {"K0": 0, "K1": 30, "K2": 50, "K3": 70}
+    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    for m in ("fedavg", "adapter", "meta_adapter"):
+        pts = [(rates[k], *ms([r["final"]["image_only"]["acc"] for r in g[(k, m)]])) for k in rates if g[(k, m)]]
+        if len(pts) < 2:
+            continue
+        x, y, e = map(np.array, zip(*pts))
+        ax.errorbar(x, y, yerr=e, color=COLOR[m], marker=MARK[m], lw=2, ms=6, capsize=3)
+        end_label(ax, x[-1], y[-1], m)
+    style(ax, "Accuracy khi chỉ có ảnh", "% client thiếu chữ", "Accuracy ảnh-only (%)")
+    ax.set_xticks(list(rates.values()))
+    ax.set_xlim(-5, 90)
+    save(fig, out, "missing_rate", synth)
+    made.append("missing_rate")
+
+    # 2) RQ6: accuracy theo round quanh T0
+    for scen in ("N1", "N2", "N3"):
+        ms_ = [m for m in ("retrain", "naive", "ad_extend", "meta_adapter") if g[(scen, m)]]
+        if not ms_:
+            continue
+        fig, ax = plt.subplots(figsize=(5.6, 3.4))
+        t0 = g[(scen, ms_[0])][0]["t0"]
+        for m in ms_:
+            H = [{h["round"]: h["full"] for h in r["history"]} for r in g[(scen, m)]]
+            rounds = sorted(H[0])
+            y = np.array([np.mean([h[k] for h in H]) for k in rounds])
+            ax.plot(rounds, y, color=COLOR[m], marker=MARK[m], markevery=max(1, len(rounds) // 8), lw=2, ms=5)
+            end_label(ax, rounds[-1], y[-1], m)
+        ax.axvline(t0, color="#999999", ls="--", lw=1)
+        ax.annotate("chữ xuất hiện (T0)", (t0, ax.get_ylim()[1]), xytext=(4, -12), textcoords="offset points",
+                    fontsize=8.5, color=TEXT)
+        style(ax, f"{scen}: modality mới xuất hiện giữa chừng", "Round", "Accuracy đủ modality (%)")
+        ax.set_xlim(right=max(rounds) * 1.22)
+        name = "new_modality" if scen == "N1" else f"new_modality_{scen}"
+        save(fig, out, name, synth)
+        made.append(name)
+
+    # 3) RQ4: Drop theo độ lệch dữ liệu
+    alphas = [("K6", "α=0.1"), ("K2", "α=0.5"), ("K7", "α=1.0"), ("K8", "IID")]
+    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    w = 0.38
+    for i, m in enumerate(("fedavg", "adapter")):
+        vals = [ms([r["final"]["full"]["acc"] - r["final"]["image_only"]["acc"] for r in g[(k, m)]]) for k, _ in alphas]
+        x = np.arange(len(alphas)) + (i - 0.5) * w
+        ax.bar(x, [v[0] for v in vals], w * 0.92, yerr=[v[1] for v in vals], color=COLOR[m], label=LABEL[m],
+               capsize=3, hatch=None if i == 0 else "//", edgecolor="white", linewidth=0)
+    ax.set_xticks(np.arange(len(alphas)), [l for _, l in alphas])
+    style(ax, "Drop khi thiếu chữ theo độ lệch dữ liệu", "Phân phối nhãn giữa client", "Drop (điểm %)")
+    ax.legend(frameon=False, fontsize=8.5)
+    save(fig, out, "alpha", synth)
+    made.append("alpha")
+
+    # 4) RQ2: accuracy theo MB đã truyền (K2)
+    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    for m in ("fedavg", "adapter", "meta_adapter", "pmcmfl"):
+        if not g[("K2", m)]:
+            continue
+        r = g[("K2", m)][0]
+        x = [h["bytes_cum"] / 1e6 for h in r["history"]]
+        y = [h["full"] for h in r["history"]]
+        ax.plot(x, y, color=COLOR[m], marker=MARK[m], markevery=max(1, len(x) // 8), lw=2, ms=5)
+        end_label(ax, x[-1], y[-1], m)
+    style(ax, "Accuracy theo dung lượng đã truyền (K2, seed 0)", "MB đã truyền (lên + xuống)", "Accuracy đủ (%)")
+    ax.set_xlim(right=ax.get_xlim()[1] * 1.25)
+    save(fig, out, "comm", synth)
+    made.append("comm")
+    print("Đã vẽ:", ", ".join(made), "→", out)
+
+
+if __name__ == "__main__":
+    main()

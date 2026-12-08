@@ -49,7 +49,7 @@ def main():
             minutes = a.rounds * sec_round * COST[m] / 60
             rows.append({"priority": pr, "rq": rq, "scenario": sc, "method": m, "seed": s,
                          "est_cpu_minutes": round(minutes, 1),
-                         "cmd": f"python scripts/run_experiment.py --config configs/exp/{sc}.yaml "
+                         "cmd": f"python scripts/run_experiment.py --feats feats --config configs/exp/{sc}.yaml "
                                 f"--set method.name={m} seed={s}",
                          "status": "todo"})
             totals.setdefault(pr, [0, 0.0])
