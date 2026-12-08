@@ -85,7 +85,7 @@ def new_modality_rows(g, scen):
         after = [at(r, t0 + 1, "image_only") for r in rs]
         rows.append([m, fmt([x for x in before if x is not None]), fmt([x for x in after if x is not None]),
                      fmt(acc(rs, "full")), fmt(acc(rs, "image_only")),
-                     fmt([x for x in (thr_round(r, after=t0) for r in rs) if x]),
+                     fmt([x - t0 for x in (thr_round(r, after=t0) for r in rs) if x]),
                      fmt([r["gap"] for r in rs if r["gap"] is not None])])
     return rows
 
@@ -121,7 +121,7 @@ def main():
         if any(s == scen for s, _ in g):
             parts += [f"\n## RQ6 · {scen}\n", md_table(
                 ["Phương pháp", "Ảnh-only tại T0−1", "Ảnh-only tại T0+1", "Full cuối", "Ảnh-only cuối",
-                 "Round tới 95% (từ T0)", "Gap"], new_modality_rows(g, scen))]
+                 "Số round sau T0 tới 95%", "Gap"], new_modality_rows(g, scen))]
     (out / "summary.md").write_text("\n".join(parts) + "\n", encoding="utf-8")
 
     rows = rq1_rows(g, "K2", a.metric)

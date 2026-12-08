@@ -27,3 +27,9 @@ results/*
 !results/*.json
 !results/synthetic/
 !results/synthetic/**
+!results/runs.jsonl
+!results/chosen_hparams.txt
+!results/tables/
+!results/tables/**
+!results/figures/
+!results/figures/**

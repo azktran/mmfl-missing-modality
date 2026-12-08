@@ -76,6 +76,8 @@ def main():
     ap.add_argument("--outdir", default="results/figures")
     a = ap.parse_args()
     runs = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
+    # bỏ các lần chỉnh siêu tham số (chấm trên validation, cấu hình khác) — giống make_table.py
+    runs = [r for r in runs if not (r.get("eval_on") == "val" or r.get("plan_overrides"))]
     g = collections.defaultdict(list)
     for r in runs:
         g[(r["scenario"], r["method"])].append(r)
