@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from mmfl.data.features import load_features, synthetic_features
+from mmfl.data.features import corrupt_text, load_features, synthetic_features
 from mmfl.data.splits import load_split, make_split, save_split, split_key
 from mmfl.fl.simulator import run
 from mmfl.utils.config import load_config
@@ -57,8 +57,12 @@ def run_one(config_path, overrides, train, test, device="cpu", splits_dir="data/
     seed = int(cfg["seed"])
     set_seed(seed)
     split = get_split(cfg, train.yp.cpu().numpy(), seed, splits_dir)
+    frac = float(cfg.get("data", {}).get("text_corrupt", 0) or 0)
+    if frac > 0:  # thí nghiệm độ mạnh của chữ: làm yếu chữ ở cả train lẫn test (seed khác nhau cho hai tập)
+        train, test = corrupt_text(train, frac, 1234), corrupt_text(test, frac, 4321)
     res = run(cfg, split, train, test, cfg["method"]["name"], device=device, verbose=verbose)
     res["config_hash"] = config_hash(cfg)
+    res["text_corrupt"] = frac
     res["overrides"] = overrides
     return res
 

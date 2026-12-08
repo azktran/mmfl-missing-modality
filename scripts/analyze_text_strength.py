@@ -1,0 +1,102 @@
+"""Phân tích thí nghiệm S1 (độ mạnh của chữ, Food-101, N3).
+
+  python scripts/analyze_text_strength.py results/text_strength/runs.jsonl --outdir results/text_strength
+Sinh: summary.md, summary.csv, text_strength.pdf/.png (nhãn tiếng Anh, dùng cho bài).
+Mỗi số: trung bình ± độ lệch chuẩn (ddof=1) qua 3 seed.
+"""
+
+import argparse
+import collections
+import csv
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+
+def ms(v):
+    v = np.asarray(v, float)
+    return v.mean(), (v.std(ddof=1) if len(v) > 1 else 0.0)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("runs")
+    ap.add_argument("--outdir", default="results/text_strength")
+    a = ap.parse_args()
+    runs = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
+    if any(r.get("synthetic") for r in runs):
+        print("CẢNH BÁO: có kết quả embedding GIẢ")
+    g = collections.defaultdict(list)
+    for r in runs:
+        g[(r["method"], float(r.get("text_corrupt", 0)))].append(r)
+    img_fl = ms([r["final"]["image_only"]["acc"] for r in g[("uni_image", 0.0)]])
+    levels = sorted({s for (m, s) in g if m == "naive"})
+    rows = []
+    for s in levels:
+        txt = ms([r["final"]["text_only"]["acc"] for r in g[("uni_text", s)]])
+        row = {"s": s, "text_only_fl": txt, "image_only_fl": img_fl, "advantage": txt[0] - img_fl[0]}
+        per_seed = {}
+        for m in ("naive", "ad_extend"):
+            rs = sorted(g[("%s" % m, s)], key=lambda r: r["seed"])
+            row[f"{m}_full"] = ms([r["final"]["full"]["acc"] for r in rs])
+            row[f"{m}_img"] = ms([r["final"]["image_only"]["acc"] for r in rs])
+            t0 = rs[0]["t0"]
+            pre = [{h["round"]: h["image_only"] for h in r["history"]}[t0 - 1] for r in rs]
+            row[f"{m}_img_pre"] = ms(pre)
+            per_seed[m] = {r["seed"]: r["final"]["image_only"]["acc"] for r in rs}
+        # chênh theo từng seed (cùng cách chia client) → độ lệch chuẩn của hiệu
+        diffs = [per_seed["ad_extend"][k] - per_seed["naive"][k] for k in per_seed["naive"] if k in per_seed["ad_extend"]]
+        row["gain"] = ms(diffs)
+        row["naive_forget"] = (row["naive_img_pre"][0] - row["naive_img"][0], 0.0)
+        rows.append(row)
+
+    out = Path(a.outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    f = lambda t: f"{t[0]:.1f} ± {t[1]:.1f}"  # noqa: E731
+    md = ["# S1 · Độ mạnh của chữ (Food-101, N3, 3 seed)", "",
+          f"Image-only FL (không đổi theo s): {f(img_fl)}", "",
+          "| s (tỉ lệ chữ bị thay) | Text-only FL | Chữ − ảnh | Naive ảnh-only cuối | AD-mở rộng ảnh-only cuối | "
+          "AD-mở rộng − Naive (theo seed) | Naive tụt so với T0−1 | Naive full | AD-mở rộng full |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        md.append(f"| {r['s']:g} | {f(r['text_only_fl'])} | {r['advantage']:+.1f} | {f(r['naive_img'])} | "
+                  f"{f(r['ad_extend_img'])} | {r['gain'][0]:+.1f} ± {r['gain'][1]:.1f} | {r['naive_forget'][0]:+.1f} | "
+                  f"{f(r['naive_full'])} | {f(r['ad_extend_full'])} |")
+    (out / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    with open(out / "summary.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["s", "text_only_fl", "advantage", "naive_img", "ad_extend_img", "gain_mean", "gain_sd",
+                    "naive_forget", "naive_full", "ad_extend_full"])
+        for r in rows:
+            w.writerow([r["s"], round(r["text_only_fl"][0], 2), round(r["advantage"], 2), round(r["naive_img"][0], 2),
+                        round(r["ad_extend_img"][0], 2), round(r["gain"][0], 2), round(r["gain"][1], 2),
+                        round(r["naive_forget"][0], 2), round(r["naive_full"][0], 2), round(r["ad_extend_full"][0], 2)])
+    print("\n".join(md))
+
+    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    x = np.array([r["advantage"] for r in rows])
+    y = np.array([r["gain"][0] for r in rows])
+    e = np.array([r["gain"][1] for r in rows])
+    ax.axhline(0, color="#999999", lw=1)
+    ax.errorbar(x, y, yerr=e, color="#f47230", marker="s", lw=2, ms=6, capsize=3)
+    for r, xi, yi in zip(rows, x, y):
+        ax.annotate(f"s={r['s']:g}", (xi, yi), xytext=(4, 6), textcoords="offset points", fontsize=8, color="#333333")
+    ax.set_title("Benefit of AD-extend over Naive at N3", color="#333333", fontsize=11, loc="left")
+    ax.set_xlabel("Text advantage: Text-only FL − Image-only FL (points)", color="#333333")
+    ax.set_ylabel("Image-only acc., AD-extend − Naive", color="#333333")
+    ax.grid(True, color="#e6e6e6", lw=0.8)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(out / "text_strength.pdf")
+    fig.savefig(out / "text_strength.png", dpi=150)
+
+
+if __name__ == "__main__":
+    main()

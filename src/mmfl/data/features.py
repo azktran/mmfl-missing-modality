@@ -80,3 +80,23 @@ def synthetic_features(train_y, test_y, num_classes, dim=512, img_signal=0.15, t
 
 def load_labels(root: str | Path, split: str) -> np.ndarray:
     return np.load(Path(root) / f"{split}_y.npy")
+
+
+def corrupt_text(fs: FeatureSet, frac: float, seed: int = 1234) -> FeatureSet:
+    """Làm YẾU modality chữ: với tỉ lệ `frac` mẫu, thay embedding chữ bằng embedding chữ của một mẫu
+    ngẫu nhiên KHÁC lớp chính. Giữ nguyên phân phối embedding, chỉ cắt bớt thông tin về nhãn.
+    Seed cố định → cùng một bộ dữ liệu "chữ yếu" cho mọi seed chạy và mọi phương pháp."""
+    if frac <= 0:
+        return fs
+    rng = np.random.default_rng(seed)
+    yp = fs.yp.cpu().numpy()
+    n = len(yp)
+    pick = np.flatnonzero(rng.random(n) < frac)
+    src = rng.integers(0, n, size=len(pick))
+    bad = yp[src] == yp[pick]
+    while bad.any():  # rút lại cho tới khi khác lớp
+        src[bad] = rng.integers(0, n, size=int(bad.sum()))
+        bad = yp[src] == yp[pick]
+    txt = fs.txt.clone()
+    txt[torch.from_numpy(pick)] = fs.txt[torch.from_numpy(src)]
+    return FeatureSet(fs.img, txt, fs.y, fs.num_classes, fs.synthetic, fs.yp)
