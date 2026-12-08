@@ -1,0 +1,11 @@
+# D1 · Kịch bản gốc, non-IID mạnh (alpha 0.1)
+base: ../default.yaml
+scenario:
+  id: K6
+  description: Kịch bản gốc, non-IID mạnh (alpha 0.1)
+fl:
+  partition: dirichlet
+  alpha: 0.1
+missing:
+  client_rate: 0.5
+  modality: text

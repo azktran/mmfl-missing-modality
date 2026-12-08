@@ -1,0 +1,12 @@
+# D6 · Modality mới: 20% client có thêm chữ từ round 25
+base: ../default.yaml
+scenario:
+  id: N2
+  description: 'Modality mới: 20% client có thêm chữ từ round 25'
+missing:
+  client_rate: 0.0
+  modality: text
+schedule:
+  text_from_round: 25
+  text_client_rate: 0.2
+  new_adapter_init: near_identity

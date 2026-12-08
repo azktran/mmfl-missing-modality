@@ -1,0 +1,11 @@
+# D1 · 70% client thiếu chữ
+base: ../default.yaml
+scenario:
+  id: K3
+  description: 70% client thiếu chữ
+fl:
+  partition: dirichlet
+  alpha: 0.5
+missing:
+  client_rate: 0.7
+  modality: text

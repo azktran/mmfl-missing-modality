@@ -1,0 +1,10 @@
+# D1 · Kịch bản gốc, chia IID (đối chứng)
+base: ../default.yaml
+scenario:
+  id: K8
+  description: Kịch bản gốc, chia IID (đối chứng)
+fl:
+  partition: iid
+missing:
+  client_rate: 0.5
+  modality: text

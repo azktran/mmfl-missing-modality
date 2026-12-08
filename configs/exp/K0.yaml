@@ -1,0 +1,11 @@
+# D1 · Mốc trên: không client nào thiếu
+base: ../default.yaml
+scenario:
+  id: K0
+  description: 'Mốc trên: không client nào thiếu'
+fl:
+  partition: dirichlet
+  alpha: 0.5
+missing:
+  client_rate: 0.0
+  modality: text

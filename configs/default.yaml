@@ -28,3 +28,11 @@ method:
 logging:
   wandb: false
   project: mmfl-missing-modality
+schedule:                # D6: modality mới xuất hiện giữa chừng (mặc định tắt)
+  text_from_round: 0     # round bắt đầu có chữ; 0 = có từ đầu
+  text_client_rate: 1.0  # tỉ lệ client nhận chữ từ round đó
+  new_adapter_init: near_identity
+eval:                    # D3
+  seeds: [0, 1, 2]
+  val_fraction: 0.1      # tách từ train trước khi chia client
+  threshold_frac: 0.95   # ngưỡng "hội tụ": 95% accuracy cuối
