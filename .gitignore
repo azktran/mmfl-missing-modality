@@ -24,3 +24,4 @@ results/*
 .DS_Store
 !results/main_table_template.tex
 !results/*.csv
+!results/*.json

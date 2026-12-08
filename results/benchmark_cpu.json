@@ -1,0 +1,45 @@
+{
+  "machine": "x86_64, 2 luồng CPU, không GPU",
+  "torch": "2.15.0+cu132",
+  "n_train": 67988,
+  "clients": 10,
+  "local_epochs": 1,
+  "batch_size": 64,
+  "params": 421093,
+  "bytes_per_round_all_params": 33687440,
+  "sec_per_round_median": 3.16,
+  "sec_per_round_all": [
+    4.16,
+    3.16,
+    3.13,
+    3.15,
+    3.18
+  ],
+  "smoke_test_acc_on_fake_data": [
+    {
+      "full": 2.06,
+      "image_only": 1.28,
+      "text_only": 1.06
+    },
+    {
+      "full": 6.86,
+      "image_only": 3.68,
+      "text_only": 7.14
+    },
+    {
+      "full": 8.78,
+      "image_only": 8.18,
+      "text_only": 8.5
+    },
+    {
+      "full": 18.52,
+      "image_only": 13.98,
+      "text_only": 14.3
+    },
+    {
+      "full": 26.34,
+      "image_only": 19.22,
+      "text_only": 14.5
+    }
+  ]
+}

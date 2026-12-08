@@ -1,0 +1,87 @@
+{
+  "machine": "x86_64, 2 luồng CPU, không GPU",
+  "torch": "2.15.0+cu132",
+  "n_train": 20000,
+  "clients": 10,
+  "local_epochs": 1,
+  "batch_size": 64,
+  "params": 421093,
+  "bytes_per_round_all_params": 33687440,
+  "sec_per_round_median": 1.01,
+  "sec_per_round_all": [
+    2.04,
+    1.01,
+    1.0,
+    1.01,
+    1.01,
+    0.94,
+    0.99,
+    1.03,
+    0.98,
+    1.13,
+    0.98,
+    1.01
+  ],
+  "smoke_test_acc_on_fake_data": [
+    {
+      "full": 1.28,
+      "image_only": 1.1,
+      "text_only": 0.8
+    },
+    {
+      "full": 3.22,
+      "image_only": 3.22,
+      "text_only": 0.96
+    },
+    {
+      "full": 3.1,
+      "image_only": 2.58,
+      "text_only": 1.04
+    },
+    {
+      "full": 3.02,
+      "image_only": 2.68,
+      "text_only": 1.12
+    },
+    {
+      "full": 3.44,
+      "image_only": 3.62,
+      "text_only": 1.12
+    },
+    {
+      "full": 6.54,
+      "image_only": 6.96,
+      "text_only": 1.86
+    },
+    {
+      "full": 5.02,
+      "image_only": 4.5,
+      "text_only": 2.36
+    },
+    {
+      "full": 9.22,
+      "image_only": 6.98,
+      "text_only": 2.56
+    },
+    {
+      "full": 9.26,
+      "image_only": 6.44,
+      "text_only": 2.5
+    },
+    {
+      "full": 7.78,
+      "image_only": 6.7,
+      "text_only": 2.7
+    },
+    {
+      "full": 9.76,
+      "image_only": 11.3,
+      "text_only": 2.82
+    },
+    {
+      "full": 12.62,
+      "image_only": 10.0,
+      "text_only": 2.62
+    }
+  ]
+}
