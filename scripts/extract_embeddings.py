@@ -38,12 +38,25 @@ class HFClip:
         with self.torch.no_grad():
             x = self.proc(images=pil_images, return_tensors="pt")["pixel_values"].to(self.device)
             x = x.half() if self.device == "cuda" else x
-            return self.model.get_image_features(pixel_values=x).float().cpu().numpy()
+            # tự chiếu thay vì get_image_features: chạy được trên mọi phiên bản transformers
+            out = self.model.vision_model(pixel_values=x)
+            return _as_array(self.model.visual_projection(out.pooler_output))
 
     def encode_texts(self, texts):
         with self.torch.no_grad():
             x = self.proc(text=texts, return_tensors="pt", padding=True, truncation=True, max_length=77).to(self.device)
-            return self.model.get_text_features(**x).float().cpu().numpy()
+            out = self.model.text_model(input_ids=x["input_ids"], attention_mask=x["attention_mask"])
+            return _as_array(self.model.text_projection(out.pooler_output))
+
+
+def _as_array(out):
+    """transformers bản cũ trả tensor; bản mới có thể trả object có pooler_output/image_embeds."""
+    if not hasattr(out, "float"):
+        for k in ("image_embeds", "text_embeds", "pooler_output"):
+            if getattr(out, k, None) is not None:
+                out = getattr(out, k)
+                break
+    return out.float().cpu().numpy()
 
 
 def l2norm(x):
