@@ -8,7 +8,7 @@ venv/
 # Notebooks
 .ipynb_checkpoints/
 # Data, checkpoints, logs (không đẩy lên GitHub; dữ liệu và model để trên HuggingFace)
-data/
+/data/
 checkpoints/
 outputs/
 wandb/
