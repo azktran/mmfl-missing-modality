@@ -1,0 +1,17 @@
+% Bảng chính (RQ1) — sinh tự động bởi scripts/make_table.py, KHÔNG sửa tay số liệu.
+% Mỗi ô: trung bình ± độ lệch chuẩn qua 3 seed. Kịch bản K2: 50% client thiếu chữ, Dirichlet α = 0.5.
+\begin{table}[t]
+\centering
+\caption{Accuracy (\%) trên UPMC Food-101 khi 50\% client thiếu chữ. Drop = Full $-$ Ảnh-only; Ret = Ảnh-only / Full.}
+\label{tab:main}
+\begin{tabular}{lccccc}
+\toprule
+Phương pháp & Full & Ảnh-only & Chữ-only & Drop $\downarrow$ & Ret $\uparrow$ \\
+\midrule
+fedavg & 65.8 $\pm$ 0.5 & 53.4 $\pm$ 0.8 & 56.1 $\pm$ 1.3 & 12.5 $\pm$ 1.3 & 81.1 $\pm$ 1.8 \\
+adapter & 64.0 $\pm$ 0.2 & 55.5 $\pm$ 0.1 & 54.6 $\pm$ 0.9 & 8.5 $\pm$ 0.0 & 86.8 $\pm$ 0.0 \\
+adapter-nodrop & 62.7 $\pm$ 0.4 & 54.4 $\pm$ 0.2 & 51.1 $\pm$ 1.0 & 8.3 $\pm$ 0.2 & 86.7 $\pm$ 0.3 \\
+adapter-noadapter & 66.2 $\pm$ 0.4 & 55.7 $\pm$ 0.2 & 55.9 $\pm$ 1.7 & 10.5 $\pm$ 0.6 & 84.1 $\pm$ 0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

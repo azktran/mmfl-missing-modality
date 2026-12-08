@@ -15,7 +15,7 @@ Our contributions are:
   the compared strategies at $q \in \{20, 50, 80\}\%$; re-training halves the image-only accuracy at $T_0$, and naive
   extension leaves image-only clients behind at $q{=}80\%$ (65.3\% vs.\ 68.1\%).
   \item \textbf{Observation.} Missing clients act as natural modality dropout: the benefit of artificial dropout
-  shrinks from +4.5 points (no missing clients) to none at 30--70\% missing; ablations show that dropout, not the
+  shrinks as more clients miss a modality (Food-101: from +4.5 points to none; MM-IMDb: from +3.5 to +2.1); ablations show that dropout, not the
   adapter, is the useful component.
 \end{itemize}
 
