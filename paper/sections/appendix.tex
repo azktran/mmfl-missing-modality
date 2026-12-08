@@ -1,0 +1,16 @@
+\section{Additional Results}\label{app:more}
+\input{tables/appendix_k5_k8}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figures/new_modality_N2.pdf}\hfill
+  \includegraphics[width=0.48\linewidth]{figures/new_modality_N3.pdf}
+  \caption{Adding text at 20\% (N2, left) and 80\% (N3, right) of the clients.}
+\end{figure}
+
+\section{Hyper-parameter Selection}\label{app:tune}
+\todo{Bảng 8 lần chỉnh trên validation (results/tables/summary.md, mục "Chỉnh siêu tham số").}
+
+\section{Reproducibility}\label{app:repro}
+Code: \url{https://github.com/azktran/mmfl-missing-modality}. \texttt{notebooks/kaggle\_full\_pipeline.ipynb} extracts the
+embeddings, builds the client partitions, tunes on validation and runs all 122 runs; all results are in
+\texttt{results/runs.jsonl}.

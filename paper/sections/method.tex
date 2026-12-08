@@ -1,0 +1,24 @@
+\section{Method}\label{sec:method}
+% Nguồn: docs/implementation.md, src/mmfl/models/reference.py. Hình 2 = architecture.pdf.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/architecture.pdf}
+  \caption{Frozen CLIP encoders, per-modality residual adapters, masked fusion, and modality-aware aggregation.
+  Bottom: the growing-modality schedule.}
+  \label{fig:arch}
+\end{figure}
+
+\paragraph{Shared model.}
+Each modality $m$ is encoded once by frozen CLIP ViT-B/32~\citep{radford2021clip} into $x_m \in \mathbb{R}^{512}$ and
+passed through a residual adapter
+\begin{equation}
+  A_m(x_m) = x_m + W^{\uparrow}_m\,\mathrm{ReLU}(W^{\downarrow}_m x_m), \qquad W^{\downarrow}_m \in \mathbb{R}^{64\times512},\;
+  W^{\uparrow}_m \in \mathbb{R}^{512\times64}.
+\end{equation}
+\todo{Nhân với bit mask $\mu_m$, nối $[\mu_{\text{img}} A_{\text{img}},\, \mu_{\text{txt}} A_{\text{txt}},\, \mu]$, fusion 256, head 101 lớp; 421{,}093 tham số (không adapter: 288{,}869).}
+
+\paragraph{Modality dropout.} \todo{ẩn một modality của mẫu đủ với xác suất $p$; không bao giờ ẩn cả hai~\citep{neverova2016moddrop}; $p{=}0.5$ chọn trên validation.}
+
+\paragraph{Modality-aware aggregation.} \todo{client không gửi adapter của modality nó không có; server lấy trung bình mỗi adapter trên client có modality đó.}
+
+\paragraph{AD-extend for a new modality.} \todo{$W^{\uparrow}_{\text{txt}}{=}0$ nên $A_{\text{txt}}$ là phép đồng nhất lúc thêm; trước $T_0$ nhánh chữ không nhận gradient (đầu vào bị nhân 0), nên cách khởi tạo quyết định cú sốc tại $T_0$; giữ dropout. So sánh: Retrain, Naive, Meta-Adapter (FOMAML một bước~\citep{finn2017maml,nichol2018reptile}, rút gọn từ 3FM~\citep{tran2023threefm}).}

@@ -1,0 +1,45 @@
+priority,rq,scenario,method,seed,est_cpu_minutes,overrides,cmd,status
+P0,tune,K2,adapter_p0.1,0,2.6,eval.on=val,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter_p0.1 seed=0 eval.on=val,todo
+P0,tune,K2,adapter,0,2.6,eval.on=val,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter seed=0 eval.on=val,todo
+P0,tune,K2,adapter_p0.5,0,2.6,eval.on=val,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter_p0.5 seed=0 eval.on=val,todo
+P0,tune,K2,fedavg,0,2.6,eval.on=val,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=fedavg seed=0 eval.on=val,todo
+P0,tune,K2,fedavg,0,2.6,eval.on=val train.lr=0.0003,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=fedavg seed=0 eval.on=val train.lr=0.0003,todo
+P0,tune,K2,fedavg,0,2.6,eval.on=val train.lr=0.003,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=fedavg seed=0 eval.on=val train.lr=0.003,todo
+P0,tune,K2,adapter,0,2.6,eval.on=val train.lr=0.0003,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter seed=0 eval.on=val train.lr=0.0003,todo
+P0,tune,K2,adapter,0,2.6,eval.on=val train.lr=0.003,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter seed=0 eval.on=val train.lr=0.003,todo
+P0,RQ1/RQ3,K2,fedavg,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=fedavg seed=0,todo
+P0,RQ1/RQ3,K2,fedavg,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=fedavg seed=1,todo
+P0,RQ1/RQ3,K2,fedavg,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=fedavg seed=2,todo
+P0,RQ1/RQ3,K2,adapter,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter seed=0,todo
+P0,RQ1/RQ3,K2,adapter,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter seed=1,todo
+P0,RQ1/RQ3,K2,adapter,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter seed=2,todo
+P0,RQ1/RQ3,K2,adapter_nodrop,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=0,todo
+P0,RQ1/RQ3,K2,adapter_nodrop,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=1,todo
+P0,RQ1/RQ3,K2,adapter_nodrop,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter_nodrop seed=2,todo
+P0,RQ1/RQ3,K2,adapter_noadapter,0,2.4,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=0,todo
+P0,RQ1/RQ3,K2,adapter_noadapter,1,2.4,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=1,todo
+P0,RQ1/RQ3,K2,adapter_noadapter,2,2.4,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K2.yaml --set method.name=adapter_noadapter seed=2,todo
+P0,RQ1,K0,fedavg,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K0.yaml --set method.name=fedavg seed=0,todo
+P0,RQ1,K0,fedavg,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K0.yaml --set method.name=fedavg seed=1,todo
+P0,RQ1,K0,fedavg,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K0.yaml --set method.name=fedavg seed=2,todo
+P0,RQ1,K0,adapter,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K0.yaml --set method.name=adapter seed=0,todo
+P0,RQ1,K0,adapter,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K0.yaml --set method.name=adapter seed=1,todo
+P0,RQ1,K0,adapter,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/K0.yaml --set method.name=adapter seed=2,todo
+P0,RQ6,N1,retrain,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=retrain seed=0,todo
+P0,RQ6,N1,retrain,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=retrain seed=1,todo
+P0,RQ6,N1,retrain,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=retrain seed=2,todo
+P0,RQ6,N1,naive,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=naive seed=0,todo
+P0,RQ6,N1,naive,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=naive seed=1,todo
+P0,RQ6,N1,naive,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=naive seed=2,todo
+P0,RQ6,N1,ad_extend,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=ad_extend seed=0,todo
+P0,RQ6,N1,ad_extend,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=ad_extend seed=1,todo
+P0,RQ6,N1,ad_extend,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N1.yaml --set method.name=ad_extend seed=2,todo
+P0,RQ6,N3,retrain,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=retrain seed=0,todo
+P0,RQ6,N3,retrain,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=retrain seed=1,todo
+P0,RQ6,N3,retrain,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=retrain seed=2,todo
+P0,RQ6,N3,naive,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=naive seed=0,todo
+P0,RQ6,N3,naive,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=naive seed=1,todo
+P0,RQ6,N3,naive,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=naive seed=2,todo
+P0,RQ6,N3,ad_extend,0,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=ad_extend seed=0,todo
+P0,RQ6,N3,ad_extend,1,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=ad_extend seed=1,todo
+P0,RQ6,N3,ad_extend,2,2.6,,python scripts/run_experiment.py --feats feats_mmimdb --config configs/exp/N3.yaml --set method.name=ad_extend seed=2,todo

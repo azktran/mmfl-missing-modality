@@ -20,12 +20,25 @@ import torch
 class FeatureSet:
     img: torch.Tensor   # [N, D] float32
     txt: torch.Tensor   # [N, D] float32
-    y: torch.Tensor     # [N] int64
+    y: torch.Tensor     # [N] int64 (một nhãn) hoặc [N, C] float 0/1 (nhiều nhãn, vd MM-IMDb)
     num_classes: int
     synthetic: bool = False
+    yp: torch.Tensor | None = None  # nhãn "chính" [N] int64: dùng để chia client, prototype, tính Gap
+
+    def __post_init__(self):
+        if self.yp is None:
+            self.yp = self.y if self.y.dim() == 1 else self.y.argmax(1)
+
+    @property
+    def multilabel(self) -> bool:
+        return self.y.dim() == 2
 
     def to(self, device):
-        return FeatureSet(self.img.to(device), self.txt.to(device), self.y.to(device), self.num_classes, self.synthetic)
+        return FeatureSet(self.img.to(device), self.txt.to(device), self.y.to(device), self.num_classes,
+                          self.synthetic, self.yp.to(device))
+
+    def subset(self, idx):
+        return FeatureSet(self.img[idx], self.txt[idx], self.y[idx], self.num_classes, self.synthetic, self.yp[idx])
 
     def __len__(self):
         return len(self.y)
@@ -35,9 +48,13 @@ def load_features(root: str | Path, split: str) -> FeatureSet:
     root = Path(root)
     img = torch.from_numpy(np.load(root / f"{split}_img.npy").astype(np.float32))
     txt = torch.from_numpy(np.load(root / f"{split}_txt.npy").astype(np.float32))
-    y = torch.from_numpy(np.load(root / f"{split}_y.npy").astype(np.int64))
+    yraw = np.load(root / f"{split}_y.npy")
+    y = torch.from_numpy(yraw.astype(np.float32 if yraw.ndim == 2 else np.int64))
+    yp = None
+    if (root / f"{split}_yprimary.npy").exists():
+        yp = torch.from_numpy(np.load(root / f"{split}_yprimary.npy").astype(np.int64))
     classes = json.loads((root / "classes.json").read_text(encoding="utf-8"))
-    return FeatureSet(img, txt, y, len(classes))
+    return FeatureSet(img, txt, y, len(classes), yp=yp)
 
 
 def synthetic_features(train_y, test_y, num_classes, dim=512, img_signal=0.15, txt_signal=0.25, seed=0):

@@ -56,7 +56,7 @@ def run_one(config_path, overrides, train, test, device="cpu", splits_dir="data/
     cfg = load_config(config_path, overrides)
     seed = int(cfg["seed"])
     set_seed(seed)
-    split = get_split(cfg, train.y.cpu().numpy(), seed, splits_dir)
+    split = get_split(cfg, train.yp.cpu().numpy(), seed, splits_dir)
     res = run(cfg, split, train, test, cfg["method"]["name"], device=device, verbose=verbose)
     res["config_hash"] = config_hash(cfg)
     res["overrides"] = overrides

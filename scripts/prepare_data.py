@@ -35,7 +35,12 @@ def main():
         num_classes = SYNTH_CLASSES
     else:
         labels = np.load(a.labels)
-        num_classes = int(labels.max()) + 1
+        prim = Path(a.labels).with_name(Path(a.labels).name.replace("_y.npy", "_yprimary.npy"))
+        if labels.ndim == 2:  # nhiều nhãn (MM-IMDb): chia client theo nhãn chính
+            num_classes = labels.shape[1]
+            labels = np.load(prim) if prim.exists() else labels.argmax(1)
+        else:
+            num_classes = int(labels.max()) + 1
 
     Path(a.stats).parent.mkdir(parents=True, exist_ok=True)
     with open(a.stats, "w", newline="", encoding="utf-8") as f:

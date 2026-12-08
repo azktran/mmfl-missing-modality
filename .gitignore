@@ -33,3 +33,5 @@ results/*
 !results/tables/**
 !results/figures/
 !results/figures/**
+!results/mmimdb/
+!results/mmimdb/**

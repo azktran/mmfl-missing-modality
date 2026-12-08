@@ -1,0 +1,28 @@
+\section{Results}\label{sec:results}
+% Mỗi mục mở bằng câu kết luận có số. Chênh < 2 độ lệch chuẩn → viết "ngang nhau".
+\subsection{Adding a modality mid-training}\label{sec:res-newmod}
+\todo{Retrain sụt 68.0 $\rightarrow$ 33.0--34.5 ngay sau $T_0$. AD-extend giữ nguyên và tốt nhất ở N1--N3. N3: Naive 65.3 vs AD-extend 68.1. N2: Full 88.4 vs 86.6 (chênh gần bằng độ lệch chuẩn — viết thận trọng).}
+\input{tables/new_modality}
+
+\subsection{Missing clients as natural dropout}\label{sec:res-natural}
+\todo{Lợi ích của dropout: +4.5 (K0), +0.1 (K1), $-0.9$ (K2), $-1.4$ (K3) trên chỉ-ảnh. K4 (thiếu ảnh): chỉ-ảnh 57.2 $\rightarrow$ 62.4 — hướng mà không client nào tạo "dropout tự nhiên".}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/missing_rate.pdf}
+  \caption{Image-only accuracy as the share of clients missing text grows (mean $\pm$ s.d., 3 seeds).}
+  \label{fig:natural}
+\end{figure}
+\input{tables/natural_dropout}
+
+\subsection{Which component helps?}\label{sec:res-ablation}
+\todo{K2: chỉ dropout (không adapter) tốt nhất 92.4 / 70.7 / 84.5; bỏ dropout tệ hơn; Meta-Adapter 66.1 và PmcmFL-style 61.3 chỉ-ảnh không giúp.}
+\input{tables/main_k2}
+
+\subsection{Label skew and communication}\label{sec:res-skew}
+\todo{$\alpha{=}0.1$: FedAvg-0 86.6 vs AD 85.1, Gap 23.4 $\rightarrow$ 28.4 (Fig.~\ref{fig:alpha}). Chi phí: 23.1 vs 32.4 MB mỗi round; CLIP ViT-B/32 có 151{,}277{,}313 tham số, gấp 359 lần mô hình AD.}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/alpha.pdf}
+  \caption{Drop (full minus image-only accuracy) across label-skew levels.}
+  \label{fig:alpha}
+\end{figure}

@@ -1,0 +1,28 @@
+\section{Introduction}\label{sec:intro}
+% Dàn bài: 4 đoạn (vấn đề → vì sao khó → nhóm làm gì → đóng góp). Hình 1 = new_modality.pdf.
+\todo{Đoạn 1 — vấn đề: FL đa phương thức; thiếu modality là chuyện thường; modality mới được triển khai dần (thiết bị mới, form nhập liệu mới).}
+
+\todo{Đoạn 2 — vì sao khó: thêm nhánh mới có thể phá model đang chạy; train lại thì tốn và làm client cũ chịu thiệt (Retrain: 68.0 $\rightarrow$ 33.0, Fig.~\ref{fig:newmod}).}
+
+\todo{Đoạn 3 — nhóm làm gì: nghiên cứu thực nghiệm có kiểm soát; cùng model, cùng cách chia client, mỗi lần đổi một yếu tố.}
+
+Our contributions are:
+\begin{itemize}
+  \item \textbf{Problem.} We formalise the growing-modality setting, in which a fraction $q$ of existing clients gains a
+  modality at round $T_0$, together with an evaluation protocol: harm right after $T_0$, recovery time, and the gap
+  between clients with and without the new modality.
+  \item \textbf{Method and evidence.} Identity-initialised adapters with modality dropout (AD-extend) are the best of
+  the compared strategies at $q \in \{20, 50, 80\}\%$; re-training halves the image-only accuracy at $T_0$, and naive
+  extension leaves image-only clients behind at $q{=}80\%$ (65.3\% vs.\ 68.1\%).
+  \item \textbf{Observation.} Missing clients act as natural modality dropout: the benefit of artificial dropout
+  shrinks from +4.5 points (no missing clients) to none at 30--70\% missing; ablations show that dropout, not the
+  adapter, is the useful component.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/new_modality.pdf}
+  \caption{Accuracy on the full test set when text appears at 50\% of the clients at round $T_0{=}25$ (N1, mean of 3
+  seeds). Re-training collapses at $T_0$; AD-extend keeps the existing model and ends highest.}
+  \label{fig:newmod}
+\end{figure}

@@ -1,0 +1,45 @@
+% Growing Modalities in Federated Learning — khung bài (arXiv / OpenReview).
+% Biên dịch: latexmk main.tex (dùng XeLaTeX theo .latexmkrc). Overleaf: Menu → Compiler → XeLaTeX.
+% Lý do: các ghi chú \todo{...} đang bằng tiếng Việt. Khi bài chỉ còn tiếng Anh, pdfLaTeX cũng chạy được.
+% Bảng: sinh tự động bằng scripts/make_paper_tables.py — KHÔNG sửa tay số liệu trong paper/tables/.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}  % giống Times, có đủ dấu tiếng Việt
+\else
+  \usepackage{times}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Growing Modalities in Federated Learning:\\An Empirical Study on UPMC Food-101}
+\author{\todo{Tên 5 thành viên} \\ Foreign Trade University, Hanoi, Vietnam}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/setup}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/results}
+\input{sections/discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+\end{document}

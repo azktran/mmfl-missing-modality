@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Scenarios. K: client-level missing modality (fixed for the whole run). N: all clients start image-only and a fraction of them gains text at round $T_0$. $^\ast$ main scenarios. 10 clients, 50 rounds, 3 seeds.}
+\label{tab:scenarios}
+\begin{tabular}{llll}
+\toprule
+ID & Missing / new modality & Clients affected & Label split \\
+\midrule
+K0 & -- & 0\% & $\alpha{=}0.5$ \\
+K1 & text & 30\% & $\alpha{=}0.5$ \\
+K2$^\ast$ & text & 50\% & $\alpha{=}0.5$ \\
+K3 & text & 70\% & $\alpha{=}0.5$ \\
+K4 & image & 50\% & $\alpha{=}0.5$ \\
+K5 & mixed & 50\% & $\alpha{=}0.5$ \\
+K6 & text & 50\% & $\alpha{=}0.1$ \\
+K7 & text & 50\% & $\alpha{=}1.0$ \\
+K8 & text & 50\% & IID \\
+N1$^\ast$ & text arrives at $T_0{=}25$ & 50\% gain it & $\alpha{=}0.5$ \\
+N2 & text arrives at $T_0{=}25$ & 20\% gain it & $\alpha{=}0.5$ \\
+N3 & text arrives at $T_0{=}25$ & 80\% gain it & $\alpha{=}0.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}

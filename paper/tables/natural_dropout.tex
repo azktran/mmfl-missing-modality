@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Missing clients act as natural modality dropout. FedAvg-0 vs.\ AD (adapter + modality dropout, $p{=}0.5$). $\Delta$ = AD $-$ FedAvg-0 on the modality the missing clients still have.}
+\label{tab:natural}
+\begin{tabular}{lccccccc}
+\toprule
+Scenario & \multicolumn{2}{c}{Full} & \multicolumn{2}{c}{Image only} & \multicolumn{2}{c}{Text only} & $\Delta$ \\
+ & FedAvg-0 & AD & FedAvg-0 & AD & FedAvg-0 & AD & \\
+\midrule
+0\% miss text & 92.7\,$\pm$\,0.1 & 92.9\,$\pm$\,0.1 & 62.9\,$\pm$\,0.3 & 67.5\,$\pm$\,0.2 & 83.6\,$\pm$\,0.2 & 84.5\,$\pm$\,0.0 & +4.5 \\
+30\% miss text & 92.6\,$\pm$\,0.2 & 92.3\,$\pm$\,0.1 & 68.0\,$\pm$\,0.3 & 68.1\,$\pm$\,0.2 & 83.6\,$\pm$\,0.2 & 83.6\,$\pm$\,0.1 & +0.1 \\
+50\% miss text & 92.2\,$\pm$\,0.1 & 91.3\,$\pm$\,0.1 & 69.3\,$\pm$\,0.3 & 68.4\,$\pm$\,0.2 & 82.8\,$\pm$\,0.2 & 82.7\,$\pm$\,0.2 & -0.9 \\
+70\% miss text & 91.3\,$\pm$\,0.4 & 89.5\,$\pm$\,0.6 & 70.1\,$\pm$\,0.1 & 68.7\,$\pm$\,0.4 & 80.9\,$\pm$\,1.1 & 80.8\,$\pm$\,0.7 & -1.4 \\
+50\% miss image & 92.0\,$\pm$\,0.2 & 91.8\,$\pm$\,0.1 & 57.2\,$\pm$\,0.9 & 62.4\,$\pm$\,0.8 & 85.2\,$\pm$\,0.2 & 84.5\,$\pm$\,0.1 & -0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Mixed missing modality (K5) and label skew (K6: $\alpha{=}0.1$, K7: $\alpha{=}1.0$, K8: IID).}
+\label{tab:app}
+\begin{tabular}{llcccc}
+\toprule
+Scen. & Method & Full & Image only & Text only & Gap \\
+\midrule
+K5 & FedAvg-0 & 92.5\,$\pm$\,0.0 & 67.3\,$\pm$\,0.4 & 84.4\,$\pm$\,0.1 & 16.7\,$\pm$\,0.2 \\
+K5 & PmcmFL-style & 91.9\,$\pm$\,0.1 & 64.8\,$\pm$\,0.1 & 84.1\,$\pm$\,0.1 & 20.9\,$\pm$\,0.3 \\
+K5 & AD (adapter + dropout) & 91.8\,$\pm$\,0.2 & 67.0\,$\pm$\,0.3 & 83.6\,$\pm$\,0.1 & 17.8\,$\pm$\,0.2 \\
+K6 & FedAvg-0 & 86.6\,$\pm$\,0.4 & 62.1\,$\pm$\,0.1 & 73.2\,$\pm$\,2.4 & 23.4\,$\pm$\,1.1 \\
+K6 & AD (adapter + dropout) & 85.1\,$\pm$\,0.8 & 61.2\,$\pm$\,0.7 & 75.0\,$\pm$\,1.6 & 28.4\,$\pm$\,1.1 \\
+K7 & FedAvg-0 & 92.5\,$\pm$\,0.1 & 70.1\,$\pm$\,0.2 & 83.3\,$\pm$\,0.1 & 22.6\,$\pm$\,0.5 \\
+K7 & AD (adapter + dropout) & 91.9\,$\pm$\,0.2 & 69.6\,$\pm$\,0.2 & 83.1\,$\pm$\,0.4 & 22.9\,$\pm$\,0.5 \\
+K8 & FedAvg-0 & 92.9\,$\pm$\,0.1 & 70.7\,$\pm$\,0.1 & 83.7\,$\pm$\,0.1 & 22.1\,$\pm$\,0.2 \\
+K8 & AD (adapter + dropout) & 92.3\,$\pm$\,0.1 & 70.0\,$\pm$\,0.2 & 83.5\,$\pm$\,0.2 & 22.2\,$\pm$\,0.2 \\
+\bottomrule
+\end{tabular}
+\end{table}

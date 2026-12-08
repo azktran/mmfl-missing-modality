@@ -109,6 +109,8 @@ def main():
     ap.add_argument("--model", default="openai/clip-vit-base-patch32")
     ap.add_argument("--batch_size", type=int, default=256)
     ap.add_argument("--limit", type=int, default=0, help="chỉ lấy N mẫu đầu mỗi tập (thử nhanh)")
+    ap.add_argument("--layout", default="food101", choices=["food101", "mmimdb"],
+                    help="food101: <images>/<split>/<lớp>/<tên>; mmimdb: <images>/<tên>.jpeg")
     a = ap.parse_args()
 
     meta, out = Path(a.meta), Path(a.out)
@@ -121,11 +123,19 @@ def main():
         if a.limit:
             names, y = names[: a.limit], y[: a.limit]
         texts = [t if isinstance(t, str) else " ".join(t) for t in (text[n] for n in names)]
-        img, txt, bad = extract(names, texts, lambda n, sp=sp: Path(a.images) / sp / n[: n.rindex("_")] / n,
-                                enc, a.batch_size)
+        if a.layout == "mmimdb":
+            def path_of(n):
+                return Path(a.images) / f"{n}.jpeg"
+        else:
+            def path_of(n, sp=sp):
+                return Path(a.images) / sp / n[: n.rindex("_")] / n
+        img, txt, bad = extract(names, texts, path_of, enc, a.batch_size)
         np.save(out / f"{sp}_img.npy", img)
         np.save(out / f"{sp}_txt.npy", txt)
         np.save(out / f"{sp}_y.npy", y)
+        if (meta / f"{sp}_yprimary.npy").exists():  # nhiều nhãn: nhãn chính để chia client
+            yp = np.load(meta / f"{sp}_yprimary.npy")
+            np.save(out / f"{sp}_yprimary.npy", yp[: a.limit] if a.limit else yp)
         (out / f"{sp}_bad_images.txt").write_text("\n".join(bad))
         print(f"{sp}: {len(names)} mẫu, {len(bad)} ảnh hỏng")
     shutil.copy(meta / "classes.json", out / "classes.json")

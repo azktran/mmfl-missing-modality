@@ -1,0 +1,11 @@
+\section{Experimental Setup}\label{sec:exp}
+% Nguồn: docs/data_pipeline.md, docs/evaluation.md, results/chosen_hparams.txt. Mọi số đã kiểm.
+\paragraph{Data.} UPMC Food-101~\citep{wang2015upmc}: 67{,}972 training and 22{,}716 test image--text pairs over 101
+classes (591--713 training samples per class), following the split of~\citep{lee2023missingprompt} with validation merged
+into training and samples without text removed. Embeddings are computed once with CLIP ViT-B/32 (fp16, L2-normalised).
+
+\paragraph{Federation.} \todo{10 client; 10\% validation phân tầng tách trước khi chia; Dirichlet $\alpha{=}0.5$; cùng seed thì cùng cách chia cho mọi kịch bản; 50 round, mọi client tham gia, 1 epoch cục bộ, Adam, batch 64; mô phỏng tuần tự (không dùng Flower).}
+
+\paragraph{Hyper-parameters.} \todo{lr $\in\{3{\cdot}10^{-4}, 10^{-3}, 3{\cdot}10^{-3}\}$ và $p \in \{0.1, 0.3, 0.5\}$ chọn trên validation (K2, seed 0): lr $=3{\cdot}10^{-3}$ dùng chung cho mọi phương pháp, $p{=}0.5$ (chọn ở lr $=10^{-3}$). Bảng ở Phụ lục~\ref{app:tune}.}
+
+\paragraph{Baselines and metrics.} \todo{FedAvg-0~\citep{mcmahan2017fedavg}, FedProx~\citep{li2020fedprox} ($\mu{=}0.01$), Local, Centralized, Image/Text-only FL, PmcmFL-style (rút gọn). Accuracy trên toàn bộ tập test ở 3 điều kiện (đủ / chỉ ảnh / chỉ chữ); Gap; trung bình $\pm$ độ lệch chuẩn (ddof 1) qua 3 seed. Kaggle 2$\times$T4, 122 lần chạy, khoảng 1 phút mỗi lần; P0+P1 chạy hai lần cho kết quả trùng khớp.}

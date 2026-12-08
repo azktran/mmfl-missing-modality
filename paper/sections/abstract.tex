@@ -1,0 +1,13 @@
+\begin{abstract}
+% BẢN NHÁP — chỉnh lại sau khi các mục khác xong.
+Multimodal federated learning (FL) usually assumes that the set of modalities is fixed: a client either has a modality
+for the whole training run or never has it. In practice, new sensors and input forms are rolled out gradually, so a
+modality can appear at only some clients in the middle of training. We study this \emph{growing-modality} setting with
+frozen CLIP ViT-B/32 embeddings on UPMC Food-101 (101 classes, 10 non-IID clients). Re-training from scratch when text
+appears halves the image-only accuracy of the existing model (68.0\% $\rightarrow$ 33.0\%), and naively attaching a
+randomly initialised text branch leaves image-only clients behind when most clients adopt text (65.3\%). Extending the
+model with an identity-initialised adapter and modality dropout (AD-extend) avoids both failures and is best in all
+three adoption rates (20/50/80\%). We further observe that clients that miss a modality act as \emph{natural modality
+dropout}: artificial dropout improves image-only accuracy by 4.5 points when no client misses text, but brings no
+gain once 30\% or more clients do. Code, client partitions and all 122 runs are released.
+\end{abstract}

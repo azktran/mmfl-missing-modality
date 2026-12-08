@@ -55,6 +55,13 @@ def effective_modalities(spec: MethodSpec, client: dict, rnd: int) -> tuple[bool
 
 # ---------------------------------------------------------------- local training
 
+def task_loss(logits, y):
+    """Một nhãn: cross-entropy. Nhiều nhãn (y là ma trận 0/1, vd MM-IMDb): BCE trên từng lớp."""
+    if y.dim() == 2:
+        return F.binary_cross_entropy_with_logits(logits, y)
+    return F.cross_entropy(logits, y)
+
+
 def _prefill_prototypes(model, img, txt, y, mask):
     """Lúc train (biết nhãn): modality thiếu = prototype của lớp đúng."""
     has_i, has_t = mask[:, :1], mask[:, 1:]
@@ -78,18 +85,18 @@ def local_train(model, data, idx, mask_row, spec: MethodSpec, cfg, gen, global_s
         perm = idx[torch.randperm(n, generator=gen).to(idx.device)]
         for s in range(0, n, bs):
             b = perm[s:s + bs]
-            img, txt, y = data.img[b], data.txt[b], data.y[b]
+            img, txt, y, yp = data.img[b], data.txt[b], data.y[b], data.yp[b]
             mask = mask_row.expand(len(b), 2)
             if spec.meta and len(b) >= 4:
-                loss = _fomaml_step(base, adapter_names, img, txt, y, mask, inner_lr, gen)
+                loss = _fomaml_step(base, adapter_names, img, txt, y, mask, inner_lr, gen)  # noqa: F841
             else:
                 m = modality_dropout(mask, spec.p_drop, gen)
                 if spec.prototypes:
-                    ii, tt, mm = _prefill_prototypes(model, img, txt, y, m)
+                    ii, tt, mm = _prefill_prototypes(model, img, txt, yp, m)
                     logits = base(ii, tt, mm)
                 else:
                     logits = model(img * m[:, :1], txt * m[:, 1:], m)
-                loss = F.cross_entropy(logits, y)
+                loss = task_loss(logits, y)
                 if g_params is not None:
                     loss = loss + spec.prox_mu / 2 * sum(((p - g_params[k]) ** 2).sum()
                                                           for k, p in model.named_parameters() if k in g_params)
@@ -107,7 +114,7 @@ def _fomaml_step(base, adapter_names, img, txt, y, mask, inner_lr, gen):
     params = dict(base.named_parameters())
     sup_mask = modality_dropout(mask[:h], 1.0, gen)
     sup_logits = base(img[:h] * sup_mask[:, :1], txt[:h] * sup_mask[:, 1:], sup_mask)
-    sup_loss = F.cross_entropy(sup_logits, y[:h])
+    sup_loss = task_loss(sup_logits, y[:h])
     grads = torch.autograd.grad(sup_loss, [params[n] for n in adapter_names], allow_unused=True)
     adapted = {}
     for n, g in zip(adapter_names, grads):
@@ -116,7 +123,7 @@ def _fomaml_step(base, adapter_names, img, txt, y, mask, inner_lr, gen):
     merged = {**{k: v for k, v in params.items() if k not in adapted}, **adapted}
     qm = mask[h:]
     q_logits = functional_call(base, merged, (img[h:] * qm[:, :1], txt[h:] * qm[:, 1:], qm))
-    q_loss = F.cross_entropy(q_logits, y[h:])
+    q_loss = task_loss(q_logits, y[h:])
     for p in base.parameters():
         p.grad = None
     q_loss.backward()
@@ -174,12 +181,18 @@ def predict(model, data, scenario, chunk=8192, force=None):
     for s in range(0, len(data), chunk):
         img, txt = data.img[s:s + chunk], data.txt[s:s + chunk]
         mask = torch.tensor([hi, ht], dtype=img.dtype, device=img.device).expand(len(img), 2)
-        out.append(model(img * mask[:, :1], txt * mask[:, 1:], mask).argmax(1))
+        logits = model(img * mask[:, :1], txt * mask[:, 1:], mask)
+        out.append((logits > 0).float() if data.multilabel else logits.argmax(1))
     model.train()
     return torch.cat(out)
 
 
 def eval_scenarios(model, test, force=None):
+    """Một nhãn: acc + macro-F1; per_class = accuracy từng lớp.
+    Nhiều nhãn: khóa "acc" chứa micro-F1 (chỉ số chính của MM-IMDb), "macro_f1" = macro-F1 trên các nhãn;
+    per_class = F1 trung bình từng mẫu, gom theo nhãn chính (để tính Gap theo phân phối của client)."""
+    if test.multilabel:
+        return _eval_multilabel(model, test, force)
     res, per_class = {}, {}
     y = test.y.cpu().numpy()
     for sc in SCENARIOS:
@@ -187,6 +200,24 @@ def eval_scenarios(model, test, force=None):
         res[sc] = classification_scores(y, p)
         correct = np.bincount(y, weights=(p == y).astype(float), minlength=test.num_classes)
         per_class[sc] = 100 * correct / np.maximum(np.bincount(y, minlength=test.num_classes), 1)
+    return res, per_class
+
+
+def _eval_multilabel(model, test, force=None):
+    from sklearn.metrics import f1_score
+
+    res, per_class = {}, {}
+    y = test.y.cpu().numpy().astype(int)
+    yp = test.yp.cpu().numpy()
+    for sc in SCENARIOS:
+        p = predict(model, test, sc, force=force).cpu().numpy().astype(int)
+        res[sc] = {"acc": 100 * f1_score(y, p, average="micro", zero_division=0),
+                   "macro_f1": 100 * f1_score(y, p, average="macro", zero_division=0)}
+        tp = (p * y).sum(1)
+        denom = p.sum(1) + y.sum(1)
+        f1s = np.where(denom > 0, 2 * tp / np.maximum(denom, 1), 1.0)
+        tot = np.bincount(yp, weights=f1s, minlength=test.num_classes)
+        per_class[sc] = 100 * tot / np.maximum(np.bincount(yp, minlength=test.num_classes), 1)
     return res, per_class
 
 
@@ -208,7 +239,7 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
     eval_on = cfg.get("eval", {}).get("on", "test")
     if eval_on == "val":  # chỉnh siêu tham số: chấm trên validation (tách từ train, client không thấy)
         vi = torch.tensor(split["val_indices"], dtype=torch.long, device=device)
-        test = type(train)(train.img[vi], train.txt[vi], train.y[vi], train.num_classes, train.synthetic)
+        test = train.subset(vi)
     gen = torch.Generator().manual_seed(seed)
 
     clients = split["clients"]
@@ -227,7 +258,7 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
         n_img, n_txt = torch.zeros(C, device=device), torch.zeros(C, device=device)
         for c, ix in zip(clients, idxs):
             hi, ht = effective_modalities(spec, c, R)
-            y = train.y[ix]
+            y = train.yp[ix]
             if hi:
                 s_img.index_add_(0, y, train.img[ix])
                 n_img += torch.bincount(y, minlength=C)
@@ -285,7 +316,7 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
     for k, c in enumerate(split["clients"]):
         # client được chấm theo modality THẬT nó có lúc dùng model (không theo tuỳ chọn của phương pháp)
         sc = scenario_of(client_modalities(c, R))
-        y = train.y[torch.tensor(c["indices"], device=device)].cpu().numpy()
+        y = train.yp[torch.tensor(c["indices"], device=device)].cpu().numpy()
         p = np.bincount(y, minlength=C) / max(len(y), 1)
         pc = eval_scenarios(local_models[k], test, spec.force_modality)[1] if spec.aggregate == "none" else per_class
         per_client.append({"id": c["id"], "n": int(len(y)), "scenario": sc, "acc": round(float(p @ pc[sc]), 3)})
@@ -303,4 +334,5 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
         "missing_mean_acc": round(float(np.mean(miss_c)), 3) if miss_c else None,
         "history": history, "t0": t0, "time_s": round(time.time() - t_start, 1),
         "device": device, "eval_on": eval_on,
+        "metric": "micro_f1" if train.multilabel else "accuracy",
     }

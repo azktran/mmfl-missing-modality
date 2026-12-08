@@ -38,16 +38,28 @@ PLAN = [
 ]
 
 
+# MM-IMDb (bộ dữ liệu thứ hai, nhiều nhãn): chỉ các dòng kiểm chứng hai kết luận chính.
+PLAN_MMIMDB = [
+    *[("P0", "tune", "K2", m, [0], "eval.on=val") for m in ["adapter_p0.1", "adapter", "adapter_p0.5", "fedavg"]],
+    *[("P0", "tune", "K2", m, [0], f"eval.on=val train.lr={lr}") for m in ["fedavg", "adapter"]
+      for lr in ["0.0003", "0.003"]],
+    *[("P0", "RQ1/RQ3", "K2", m, SEEDS) for m in ["fedavg", "adapter", "adapter_nodrop", "adapter_noadapter"]],
+    *[("P0", "RQ1", "K0", m, SEEDS) for m in ["fedavg", "adapter"]],
+    *[("P0", "RQ6", k, m, SEEDS) for k in ["N1", "N3"] for m in ["retrain", "naive", "ad_extend"]],
+]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench", default="results/benchmark_cpu.json")
     ap.add_argument("--rounds", type=int, default=50)
     ap.add_argument("--out", default="results/run_plan.csv")
+    ap.add_argument("--mmimdb", action="store_true", help="kế hoạch rút gọn cho MM-IMDb")
     a = ap.parse_args()
     sec_round = json.loads(Path(a.bench).read_text(encoding="utf-8"))["sec_per_round_median"]
 
     rows, totals = [], {}
-    for item in PLAN:
+    for item in (PLAN_MMIMDB if a.mmimdb else PLAN):
         pr, rq, sc, m, seeds = item[:5]
         extra = item[5] if len(item) > 5 else ""
         for s in seeds:
@@ -56,7 +68,7 @@ def main():
                          "est_cpu_minutes": round(minutes, 1),
                          "overrides": extra,
                          "cmd": f"python scripts/run_experiment.py --feats feats --config configs/exp/{sc}.yaml "
-                                f"--set method.name={m} seed={s} {extra}".strip(),
+                                f"--set method.name={m} seed={s} {extra}".strip().replace("--feats feats", "--feats feats_mmimdb" if a.mmimdb else "--feats feats"),
                          "status": "todo"})
             totals.setdefault(pr, [0, 0.0])
             totals[pr][0] += 1
