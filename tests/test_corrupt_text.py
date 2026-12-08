@@ -29,3 +29,22 @@ def test_fraction_and_wrong_class():
 def test_deterministic():
     fs = _fs()
     assert torch.equal(corrupt_text(fs, 0.3).txt, corrupt_text(fs, 0.3).txt)
+
+
+def test_diagnostics_in_history():
+    import yaml
+    from mmfl.data.splits import make_split
+    from mmfl.fl.simulator import run
+
+    cfg = yaml.safe_load(open("configs/default.yaml"))
+    cfg["fl"]["rounds"] = 3
+    cfg["fl"]["num_clients"] = 4
+    cfg["schedule"] = {"text_from_round": 2, "text_client_rate": 0.5}
+    fs = _fs(n=800, c=5)
+    fs = FeatureSet(torch.randn(800, 512), torch.randn(800, 512), fs.y, 5)
+    split = make_split(cfg, fs.y.numpy(), 0)
+    res = run(cfg, split, fs, fs, "naive")
+    h = res["history"]
+    assert all("txt_share" in x for x in h)
+    assert "upd_cos" not in h[0] and "upd_cos" in h[-1]  # chỉ có khi cả hai nhóm client cùng tồn tại
+    assert -1 <= h[-1]["upd_cos"] <= 1

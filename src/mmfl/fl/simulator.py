@@ -221,6 +221,34 @@ def _eval_multilabel(model, test, force=None):
     return res, per_class
 
 
+def fusion_share(model) -> dict:
+    """Chẩn đoán (S1): lớp fusion dồn trọng số cho chữ bao nhiêu. txt_share = ‖W_chữ‖ / (‖W_ảnh‖ + ‖W_chữ‖),
+    W là các cột của lớp fusion nối với embedding ảnh / chữ. Chỉ là chỉ báo gần đúng cho 'model dựa vào chữ'."""
+    base = _base(model)
+    fus = getattr(base, "fusion", None)
+    if fus is None:
+        return {}
+    w = fus[0].weight.detach()
+    d = (w.shape[1] - 2) // 2
+    ni, nt = w[:, :d].norm().item(), w[:, d:2 * d].norm().item()
+    return {"txt_share": round(nt / max(ni + nt, 1e-12), 4)}
+
+
+def update_conflict(global_state, states, mods) -> dict:
+    """Chẩn đoán (S1): cosine giữa cập nhật trung bình của client CÓ chữ và client CHỈ có ảnh,
+    trên các tham số dùng chung (fusion + head). Âm = hai nhóm kéo model về hai hướng ngược nhau."""
+    keys = [k for k in global_state if ("fusion" in k or "head" in k) and torch.is_floating_point(global_state[k])]
+    if not keys:
+        return {}
+    flat = lambda st: torch.cat([(st[k] - global_state[k]).flatten().float() for k in keys])  # noqa: E731
+    g_t = [flat(st) for st, m in zip(states, mods) if m[0] and m[1]]
+    g_i = [flat(st) for st, m in zip(states, mods) if m[0] and not m[1]]
+    if not g_t or not g_i:
+        return {}
+    a, b = torch.stack(g_t).mean(0), torch.stack(g_i).mean(0)
+    return {"upd_cos": round(F.cosine_similarity(a, b, dim=0).item(), 4)}
+
+
 def scenario_of(has_mod):
     return {(True, True): "full", (True, False): "image_only", (False, True): "text_only"}.get(tuple(has_mod), "none")
 
@@ -295,12 +323,15 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
             sizes.append(len(ix))
             mods.append(mod)
             up += upload_params(_base(local), mod, spec)
+        diag = {}
         if spec.aggregate == "fedavg" and states:
+            diag = update_conflict(model.state_dict(), states, mods)
             aggregate(model, states, sizes, mods, spec)
+            diag.update(fusion_share(model))
             bytes_cum += (up + P * len(states)) * BYTES
         if spec.aggregate != "none" and (r % eval_every == 0 or r == R):
             res, _ = eval_scenarios(model, test, spec.force_modality)
-            history.append({"round": r, **{sc: round(v["acc"], 3) for sc, v in res.items()},
+            history.append({"round": r, **{sc: round(v["acc"], 3) for sc, v in res.items()}, **diag,
                             "bytes_cum": int(bytes_cum), "sec": round(time.time() - tr0, 2)})
             if verbose:
                 print(f"  r{r:3d} {history[-1]}", flush=True)

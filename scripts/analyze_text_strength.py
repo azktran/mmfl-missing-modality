@@ -49,6 +49,9 @@ def main():
             pre = [{h["round"]: h["image_only"] for h in r["history"]}[t0 - 1] for r in rs]
             row[f"{m}_img_pre"] = ms(pre)
             per_seed[m] = {r["seed"]: r["final"]["image_only"]["acc"] for r in rs}
+            row[f"{m}_txt_share"] = ms([r["history"][-1].get("txt_share", np.nan) for r in rs])
+            row[f"{m}_upd_cos"] = ms([np.nanmean([h.get("upd_cos", np.nan) for h in r["history"] if h["round"] >= t0])
+                                      for r in rs])
         # chênh theo từng seed (cùng cách chia client) → độ lệch chuẩn của hiệu
         diffs = [per_seed["ad_extend"][k] - per_seed["naive"][k] for k in per_seed["naive"] if k in per_seed["ad_extend"]]
         row["gain"] = ms(diffs)
@@ -67,6 +70,14 @@ def main():
         md.append(f"| {r['s']:g} | {f(r['text_only_fl'])} | {r['advantage']:+.1f} | {f(r['naive_img'])} | "
                   f"{f(r['ad_extend_img'])} | {r['gain'][0]:+.1f} ± {r['gain'][1]:.1f} | {r['naive_forget'][0]:+.1f} | "
                   f"{f(r['naive_full'])} | {f(r['ad_extend_full'])} |")
+    md += ["", "## Chẩn đoán cơ chế (cuối huấn luyện; cosine = trung bình các round sau T0)", "",
+           "| s | Naive txt_share | AD-mở rộng txt_share | Naive cos(cập nhật có chữ, chỉ ảnh) | AD-mở rộng cos |",
+           "|---|---|---|---|---|"]
+    for r in rows:
+        md.append(f"| {r['s']:g} | {r['naive_txt_share'][0]:.3f} ± {r['naive_txt_share'][1]:.3f} | "
+                  f"{r['ad_extend_txt_share'][0]:.3f} ± {r['ad_extend_txt_share'][1]:.3f} | "
+                  f"{r['naive_upd_cos'][0]:+.2f} ± {r['naive_upd_cos'][1]:.2f} | "
+                  f"{r['ad_extend_upd_cos'][0]:+.2f} ± {r['ad_extend_upd_cos'][1]:.2f} |")
     (out / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     with open(out / "summary.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
@@ -96,6 +107,29 @@ def main():
     fig.tight_layout()
     fig.savefig(out / "text_strength.pdf")
     fig.savefig(out / "text_strength.png", dpi=150)
+    plt.close(fig)
+
+    # Hình cơ chế: txt_share theo round, s nhỏ nhất và lớn nhất (mức chữ mạnh / yếu)
+    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    for s_, ls in ((levels[0], "-"), (levels[-1], "--")):
+        for m, col in (("naive", "#6a4ce2"), ("ad_extend", "#f47230")):
+            H = [{h["round"]: h.get("txt_share") for h in r["history"]} for r in g[(m, s_)]]
+            if not H:
+                continue
+            rounds = sorted(H[0])
+            y = [np.mean([h[k] for h in H if h.get(k) is not None]) for k in rounds]
+            ax.plot(rounds, y, color=col, ls=ls, lw=2,
+                    label=f"{'Naive' if m == 'naive' else 'AD-extend'}, s={s_:g}")
+    ax.set_title("Fusion weight on text (N3)", color="#333333", fontsize=11, loc="left")
+    ax.set_xlabel("Round", color="#333333")
+    ax.set_ylabel("Text share of fusion weights", color="#333333")
+    ax.grid(True, color="#e6e6e6", lw=0.8)
+    ax.legend(frameon=False, fontsize=8)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(out / "txt_share.pdf")
+    fig.savefig(out / "txt_share.png", dpi=150)
 
 
 if __name__ == "__main__":
