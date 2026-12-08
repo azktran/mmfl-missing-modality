@@ -22,12 +22,18 @@ def pick_device(device: str = "auto") -> str:
     return device
 
 
-def load_data(feats: str | None, labels_dir: str = "data/upmc_meta", synthetic_kw: dict | None = None):
-    """feats=None → embedding GIẢ trên nhãn thật (chỉ để kiểm tra code)."""
+def load_data(feats: str | None, labels_dir: str = "data/upmc_meta", synthetic_kw: dict | None = None,
+              subsample: float = 1.0):
+    """feats=None → embedding GIẢ trên nhãn thật (chỉ để kiểm tra code).
+    subsample < 1 → chỉ lấy một phần mẫu (chạy thử nhanh); split sẽ được sinh riêng cho cỡ dữ liệu đó."""
     if feats:
         return load_features(feats, "train"), load_features(feats, "test")
     ytr = np.load(Path(labels_dir) / "train_y.npy")
     yte = np.load(Path(labels_dir) / "test_y.npy")
+    if subsample < 1:
+        rng = np.random.default_rng(0)
+        ytr = ytr[np.sort(rng.choice(len(ytr), int(subsample * len(ytr)), replace=False))]
+        yte = yte[np.sort(rng.choice(len(yte), int(subsample * len(yte)), replace=False))]
     return synthetic_features(ytr, yte, int(max(ytr.max(), yte.max())) + 1, **(synthetic_kw or {}))
 
 

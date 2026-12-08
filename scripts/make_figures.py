@@ -43,15 +43,28 @@ def ms(vals):
     return (v.mean(), v.std(ddof=1) if len(v) > 1 else 0.0) if len(v) else (np.nan, 0.0)
 
 
-def end_label(ax, x, y, m):
-    ax.annotate(LABEL.get(m, m), (x, y), xytext=(6, 0), textcoords="offset points", va="center",
-                fontsize=8.5, color=TEXT)
+def end_labels(ax, items, min_gap_frac=0.07):
+    """Nhãn ở cuối mỗi đường; đẩy nhãn ra xa nhau nếu sát nhau (tránh chồng chữ)."""
+    if not items:
+        return
+    lo, hi = ax.get_ylim()
+    gap = (hi - lo) * min_gap_frac
+    items = sorted(items, key=lambda t: t[1])
+    ys = [it[1] for it in items]
+    for i in range(1, len(ys)):
+        ys[i] = max(ys[i], ys[i - 1] + gap)
+    for (x, y, m), yl in zip(items, ys):
+        ax.annotate(LABEL.get(m, m), (x, y), xytext=(x, yl), textcoords="data", va="center", fontsize=8.5,
+                    color=TEXT, xycoords="data")
+    ax.set_ylim(lo, max(hi, ys[-1] + gap))
 
 
 def save(fig, out, name, synth):
     if synth:
-        fig.text(0.99, 0.01, "EMBEDDING GIẢ — không dùng cho bài", ha="right", va="bottom", fontsize=8, color="#c00")
-    fig.tight_layout()
+        fig.tight_layout(rect=(0, 0, 1, 0.93))
+        fig.text(0.99, 0.985, "EMBEDDING GIẢ — không dùng cho bài", ha="right", va="top", fontsize=8, color="#c00")
+    else:
+        fig.tight_layout()
     fig.savefig(out / f"{name}.pdf")
     fig.savefig(out / f"{name}.png", dpi=150)
     plt.close(fig)
@@ -74,13 +87,15 @@ def main():
     # 1) RQ1: accuracy khi thiếu chữ theo tỉ lệ client thiếu
     rates = {"K0": 0, "K1": 30, "K2": 50, "K3": 70}
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    labels = []
     for m in ("fedavg", "adapter", "meta_adapter"):
         pts = [(rates[k], *ms([r["final"]["image_only"]["acc"] for r in g[(k, m)]])) for k in rates if g[(k, m)]]
         if len(pts) < 2:
             continue
         x, y, e = map(np.array, zip(*pts))
         ax.errorbar(x, y, yerr=e, color=COLOR[m], marker=MARK[m], lw=2, ms=6, capsize=3)
-        end_label(ax, x[-1], y[-1], m)
+        labels.append((x[-1] + 3, y[-1], m))
+    end_labels(ax, labels)
     style(ax, "Accuracy khi chỉ có ảnh", "% client thiếu chữ", "Accuracy ảnh-only (%)")
     ax.set_xticks(list(rates.values()))
     ax.set_xlim(-5, 90)
@@ -94,12 +109,14 @@ def main():
             continue
         fig, ax = plt.subplots(figsize=(5.6, 3.4))
         t0 = g[(scen, ms_[0])][0]["t0"]
+        labels = []
         for m in ms_:
             H = [{h["round"]: h["full"] for h in r["history"]} for r in g[(scen, m)]]
             rounds = sorted(H[0])
             y = np.array([np.mean([h[k] for h in H]) for k in rounds])
             ax.plot(rounds, y, color=COLOR[m], marker=MARK[m], markevery=max(1, len(rounds) // 8), lw=2, ms=5)
-            end_label(ax, rounds[-1], y[-1], m)
+            labels.append((rounds[-1] + 0.02 * max(rounds), y[-1], m))
+        end_labels(ax, labels)
         ax.axvline(t0, color="#999999", ls="--", lw=1)
         ax.annotate("chữ xuất hiện (T0)", (t0, ax.get_ylim()[1]), xytext=(4, -12), textcoords="offset points",
                     fontsize=8.5, color=TEXT)
@@ -126,6 +143,7 @@ def main():
 
     # 4) RQ2: accuracy theo MB đã truyền (K2)
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    labels = []
     for m in ("fedavg", "adapter", "meta_adapter", "pmcmfl"):
         if not g[("K2", m)]:
             continue
@@ -133,7 +151,8 @@ def main():
         x = [h["bytes_cum"] / 1e6 for h in r["history"]]
         y = [h["full"] for h in r["history"]]
         ax.plot(x, y, color=COLOR[m], marker=MARK[m], markevery=max(1, len(x) // 8), lw=2, ms=5)
-        end_label(ax, x[-1], y[-1], m)
+        labels.append((x[-1] * 1.02, y[-1], m))
+    end_labels(ax, labels)
     style(ax, "Accuracy theo dung lượng đã truyền (K2, seed 0)", "MB đã truyền (lên + xuống)", "Accuracy đủ (%)")
     ax.set_xlim(right=ax.get_xlim()[1] * 1.25)
     save(fig, out, "comm", synth)

@@ -96,7 +96,9 @@ def main():
     ap.add_argument("--outdir", default="results/tables")
     ap.add_argument("--metric", default="acc", choices=["acc", "macro_f1"])
     a = ap.parse_args()
-    runs = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
+    allruns = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
+    tune = [r for r in allruns if r.get("eval_on") == "val" or r.get("plan_overrides")]
+    runs = [r for r in allruns if r not in tune]   # bảng chính chỉ dùng cấu hình mặc định, chấm trên test
     g = group(runs)
     out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
@@ -108,6 +110,11 @@ def main():
     for scen in ["K2", "K0", "K1", "K3", "K4", "K5", "K6", "K7", "K8"]:
         if any(s == scen for s, _ in g):
             parts += [f"\n## {scen}\n", md_table(H, rq1_rows(g, scen, a.metric))]
+    if tune:
+        parts += ["\n## Chỉnh siêu tham số (chấm trên VALIDATION, K2, seed 0)\n", md_table(
+            ["Phương pháp", "Ghi đè", "Full", "Ảnh-only"],
+            [[r["method"], r.get("plan_overrides", ""), f"{r['final']['full']['acc']:.1f}",
+              f"{r['final']['image_only']['acc']:.1f}"] for r in tune])]
     parts += ["\n## RQ2 · Chi phí truyền (K2)\n",
               md_table(["Phương pháp", "Tham số train", "MB/round", "Round tới 95%", "MB tới 95%"], comm_rows(g))]
     for scen in ["N1", "N2", "N3"]:

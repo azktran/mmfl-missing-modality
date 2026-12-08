@@ -25,3 +25,5 @@ results/*
 !results/main_table_template.tex
 !results/*.csv
 !results/*.json
+!results/synthetic/
+!results/synthetic/**

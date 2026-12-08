@@ -205,6 +205,10 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
     t0 = int((cfg.get("schedule") or {}).get("text_from_round", 0) or 0)
     eval_every = int(cfg.get("eval", {}).get("every", 1))
     train, test = train.to(device), test.to(device)
+    eval_on = cfg.get("eval", {}).get("on", "test")
+    if eval_on == "val":  # chỉnh siêu tham số: chấm trên validation (tách từ train, client không thấy)
+        vi = torch.tensor(split["val_indices"], dtype=torch.long, device=device)
+        test = type(train)(train.img[vi], train.txt[vi], train.y[vi], train.num_classes, train.synthetic)
     gen = torch.Generator().manual_seed(seed)
 
     clients = split["clients"]
@@ -298,5 +302,5 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
         "per_client": per_client, "gap": None if gap is None else round(gap, 3),
         "missing_mean_acc": round(float(np.mean(miss_c)), 3) if miss_c else None,
         "history": history, "t0": t0, "time_s": round(time.time() - t_start, 1),
-        "device": device,
+        "device": device, "eval_on": eval_on,
     }

@@ -41,7 +41,9 @@ Chạy tay từng bước:
 python scripts/fetch_upmc_metadata.py --out data/upmc_meta            # nhãn + chữ (67.972 train / 22.716 test)
 python scripts/extract_embeddings.py --images <thư mục images> --meta data/upmc_meta --out feats   # cần GPU
 python scripts/prepare_data.py --labels feats/train_y.npy --scenarios configs/exp/*.yaml
-python scripts/run_plan.py --feats feats --priority P0 P1 P2 --out results/runs.jsonl   # 116 lần chạy, chạy tiếp được
+python scripts/run_plan.py --feats feats --rq tune --out results/runs.jsonl            # chỉnh lr, p trên validation
+python scripts/choose_hparams.py results/runs.jsonl                                   # → CHỌN: train.lr=… method.p_drop=…
+python scripts/run_plan.py --feats feats --skip_rq tune --set train.lr=… method.p_drop=… --out results/runs.jsonl
 python scripts/make_table.py results/runs.jsonl --outdir results/tables              # summary.md + main.tex
 python scripts/make_figures.py results/runs.jsonl --outdir results/figures           # missing_rate, new_modality, alpha, comm
 ```
@@ -55,7 +57,8 @@ python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --se
 Thử code khi chưa có embedding thật (embedding GIẢ trên nhãn thật, không phải kết quả):
 
 ```bash
-python scripts/run_plan.py --synthetic --set fl.rounds=6 --n_t0 3 --out results/synthetic/runs.jsonl
+python scripts/run_plan.py --synthetic --subsample 0.3 --splits results/synthetic/splits --set fl.rounds=8 --n_t0 4 \
+    --out results/synthetic/runs.jsonl
 ```
 
 | Bảng/hình trong bài | Lệnh sinh ra |

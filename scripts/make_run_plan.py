@@ -24,7 +24,10 @@ PLAN = [
     # (ưu tiên, RQ, kịch bản, phương pháp, seeds)
     *[("P0", "RQ1", "K2", m, SEEDS) for m in
       ["centralized", "local", "uni_image", "uni_text", "fedavg", "fedprox", "adapter"]],
-    ("P0", "tune", "K2", "adapter_p0.1", [0]), ("P0", "tune", "K2", "adapter_p0.5", [0]),
+    # chỉnh trên VALIDATION (eval.on=val), 1 seed: p của dropout và lr — chốt trước khi chạy bảng chính
+    *[("P0", "tune", "K2", m, [0], "eval.on=val") for m in ["adapter_p0.1", "adapter", "adapter_p0.5", "fedavg"]],
+    *[("P0", "tune", "K2", m, [0], f"eval.on=val train.lr={lr}") for m in ["fedavg", "adapter"]
+      for lr in ["0.0003", "0.003"]],
     *[("P1", "RQ1/RQ5", k, m, SEEDS) for k in ["K0", "K1", "K3"] for m in ["fedavg", "adapter"]],
     *[("P1", "RQ3", "K2", m, SEEDS) for m in ["adapter_nodrop", "adapter_noadapter"]],
     *[("P1", "RQ6", "N1", m, SEEDS) for m in ["retrain", "naive", "ad_extend"]],
@@ -44,13 +47,16 @@ def main():
     sec_round = json.loads(Path(a.bench).read_text(encoding="utf-8"))["sec_per_round_median"]
 
     rows, totals = [], {}
-    for pr, rq, sc, m, seeds in PLAN:
+    for item in PLAN:
+        pr, rq, sc, m, seeds = item[:5]
+        extra = item[5] if len(item) > 5 else ""
         for s in seeds:
             minutes = a.rounds * sec_round * COST[m] / 60
             rows.append({"priority": pr, "rq": rq, "scenario": sc, "method": m, "seed": s,
                          "est_cpu_minutes": round(minutes, 1),
+                         "overrides": extra,
                          "cmd": f"python scripts/run_experiment.py --feats feats --config configs/exp/{sc}.yaml "
-                                f"--set method.name={m} seed={s}",
+                                f"--set method.name={m} seed={s} {extra}".strip(),
                          "status": "todo"})
             totals.setdefault(pr, [0, 0.0])
             totals[pr][0] += 1
