@@ -23,6 +23,21 @@ MARK = {"fedavg": "o", "adapter": "s", "meta_adapter": "^", "pmcmfl": "D", "retr
 LABEL = {"fedavg": "FedAvg-0", "adapter": "AD (đề xuất)", "meta_adapter": "Meta-Adapter", "pmcmfl": "PmcmFL-style",
          "retrain": "Retrain", "naive": "Naive", "ad_extend": "AD-mở rộng"}
 TEXT, GRID = "#333333", "#e6e6e6"
+LABEL_EN = {**LABEL, "adapter": "AD", "ad_extend": "AD-extend"}
+EN = {"Accuracy khi chỉ có ảnh": "Image-only accuracy vs. missing rate", "% client thiếu chữ": "% clients missing text",
+      "Accuracy ảnh-only (%)": "Image-only {m} (%)", "chữ xuất hiện (T0)": "text arrives ($T_0$)",
+      "modality mới xuất hiện giữa chừng": "text added mid-training", "Accuracy đủ modality (%)": "Full-modality {m} (%)",
+      "Drop khi thiếu chữ theo độ lệch dữ liệu": "Drop when text is missing, by label skew",
+      "Phân phối nhãn giữa client": "Label distribution across clients", "Drop (điểm %)": "Drop (points)",
+      "Accuracy theo dung lượng đã truyền (K2, seed 0)": "Accuracy vs. communication (K2, seed 0)",
+      "MB đã truyền (lên + xuống)": "MB transferred (up + down)", "Accuracy đủ (%)": "Full-modality {m} (%)"}
+LANG = {"lang": "vi", "metric": "accuracy"}
+
+
+def tr(s):
+    if LANG["lang"] != "en":
+        return s
+    return EN.get(s, s).replace("{m}", LANG["metric"])
 
 
 def style(ax, title, xlabel, ylabel):
@@ -54,7 +69,7 @@ def end_labels(ax, items, min_gap_frac=0.07):
     for i in range(1, len(ys)):
         ys[i] = max(ys[i], ys[i - 1] + gap)
     for (x, y, m), yl in zip(items, ys):
-        ax.annotate(LABEL.get(m, m), (x, y), xytext=(x, yl), textcoords="data", va="center", fontsize=8.5,
+        ax.annotate((LABEL_EN if LANG["lang"] == "en" else LABEL).get(m, m), (x, y), xytext=(x, yl), textcoords="data", va="center", fontsize=8.5,
                     color=TEXT, xycoords="data")
     ax.set_ylim(lo, max(hi, ys[-1] + gap))
 
@@ -74,7 +89,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs")
     ap.add_argument("--outdir", default="results/figures")
+    ap.add_argument("--lang", default="vi", choices=["vi", "en"])
+    ap.add_argument("--metric", default="accuracy", help="tên chỉ số trên trục (en), vd. micro-F1")
+    ap.add_argument("--only", default=None, help="chỉ vẽ các hình này, cách nhau bằng dấu phẩy")
     a = ap.parse_args()
+    LANG.update(lang=a.lang, metric=a.metric)
     runs = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
     # bỏ các lần chỉnh siêu tham số (chấm trên validation, cấu hình khác) — giống make_table.py
     runs = [r for r in runs if not (r.get("eval_on") == "val" or r.get("plan_overrides"))]
@@ -98,7 +117,7 @@ def main():
         ax.errorbar(x, y, yerr=e, color=COLOR[m], marker=MARK[m], lw=2, ms=6, capsize=3)
         labels.append((x[-1] + 3, y[-1], m))
     end_labels(ax, labels)
-    style(ax, "Accuracy khi chỉ có ảnh", "% client thiếu chữ", "Accuracy ảnh-only (%)")
+    style(ax, tr("Accuracy khi chỉ có ảnh"), tr("% client thiếu chữ"), tr("Accuracy ảnh-only (%)"))
     ax.set_xticks(list(rates.values()))
     ax.set_xlim(-5, 90)
     save(fig, out, "missing_rate", synth)
@@ -120,9 +139,9 @@ def main():
             labels.append((rounds[-1] + 0.02 * max(rounds), y[-1], m))
         end_labels(ax, labels)
         ax.axvline(t0, color="#999999", ls="--", lw=1)
-        ax.annotate("chữ xuất hiện (T0)", (t0, ax.get_ylim()[1]), xytext=(4, -12), textcoords="offset points",
+        ax.annotate(tr("chữ xuất hiện (T0)"), (t0, ax.get_ylim()[1]), xytext=(4, -12), textcoords="offset points",
                     fontsize=8.5, color=TEXT)
-        style(ax, f"{scen}: modality mới xuất hiện giữa chừng", "Round", "Accuracy đủ modality (%)")
+        style(ax, f"{scen}: " + tr("modality mới xuất hiện giữa chừng"), "Round", tr("Accuracy đủ modality (%)"))
         ax.set_xlim(right=max(rounds) * 1.22)
         name = "new_modality" if scen == "N1" else f"new_modality_{scen}"
         save(fig, out, name, synth)
@@ -135,10 +154,10 @@ def main():
     for i, m in enumerate(("fedavg", "adapter")):
         vals = [ms([r["final"]["full"]["acc"] - r["final"]["image_only"]["acc"] for r in g[(k, m)]]) for k, _ in alphas]
         x = np.arange(len(alphas)) + (i - 0.5) * w
-        ax.bar(x, [v[0] for v in vals], w * 0.92, yerr=[v[1] for v in vals], color=COLOR[m], label=LABEL[m],
+        ax.bar(x, [v[0] for v in vals], w * 0.92, yerr=[v[1] for v in vals], color=COLOR[m], label=(LABEL_EN if LANG["lang"] == "en" else LABEL)[m],
                capsize=3, hatch=None if i == 0 else "//", edgecolor="white", linewidth=0)
     ax.set_xticks(np.arange(len(alphas)), [l for _, l in alphas])
-    style(ax, "Drop khi thiếu chữ theo độ lệch dữ liệu", "Phân phối nhãn giữa client", "Drop (điểm %)")
+    style(ax, tr("Drop khi thiếu chữ theo độ lệch dữ liệu"), tr("Phân phối nhãn giữa client"), tr("Drop (điểm %)"))
     ax.legend(frameon=False, fontsize=8.5)
     save(fig, out, "alpha", synth)
     made.append("alpha")
@@ -155,7 +174,7 @@ def main():
         ax.plot(x, y, color=COLOR[m], marker=MARK[m], markevery=max(1, len(x) // 8), lw=2, ms=5)
         labels.append((x[-1] * 1.02, y[-1], m))
     end_labels(ax, labels)
-    style(ax, "Accuracy theo dung lượng đã truyền (K2, seed 0)", "MB đã truyền (lên + xuống)", "Accuracy đủ (%)")
+    style(ax, tr("Accuracy theo dung lượng đã truyền (K2, seed 0)"), tr("MB đã truyền (lên + xuống)"), tr("Accuracy đủ (%)"))
     ax.set_xlim(right=ax.get_xlim()[1] * 1.25)
     save(fig, out, "comm", synth)
     made.append("comm")

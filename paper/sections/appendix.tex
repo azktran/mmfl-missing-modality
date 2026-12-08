@@ -4,13 +4,50 @@
   \centering
   \includegraphics[width=0.48\linewidth]{figures/new_modality_N2.pdf}\hfill
   \includegraphics[width=0.48\linewidth]{figures/new_modality_N3.pdf}
-  \caption{Adding text at 20\% (N2, left) and 80\% (N3, right) of the clients.}
+  \caption{Food-101: adding text at 20\% (N2, left) and 80\% (N3, right) of the clients.}
+  \label{fig:n2n3}
+\end{figure}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/mmimdb_new_modality.pdf}
+  \caption{MM-IMDb: full-modality micro-F1 when text appears at 50\% of the clients (N1, mean of 3 seeds).}
+  \label{fig:mmimdb-n1}
 \end{figure}
 
 \section{Hyper-parameter Selection}\label{app:tune}
-\todo{Bảng 8 lần chỉnh trên validation (results/tables/summary.md, mục "Chỉnh siêu tham số").}
+Table~\ref{tab:tune} lists the eight tuning runs per dataset, scored on the validation split of K2 (seed 0). The
+learning rate maximises the mean full score of FedAvg-0 and AD; $p$ maximises the mean of the full and image-only
+scores of AD at learning rate $10^{-3}$.
+\begin{table}[h]
+\centering
+\small
+\caption{Validation scores (Food-101: accuracy; MM-IMDb: micro-F1) of the tuning runs. Chosen values in bold.}
+\label{tab:tune}
+\begin{tabular}{llcccc}
+\toprule
+ & & \multicolumn{2}{c}{Food-101} & \multicolumn{2}{c}{MM-IMDb} \\
+Method & Setting & Full & Image only & Full & Image only \\
+\midrule
+FedAvg-0 & lr $3{\cdot}10^{-4}$ & 86.0 & 64.4 & 55.6 & 46.0 \\
+FedAvg-0 & lr $10^{-3}$ & 91.2 & 68.7 & 64.6 & 51.4 \\
+FedAvg-0 & \textbf{lr} $\mathbf{3{\cdot}10^{-3}}$ & 92.2 & 69.3 & 66.9 & 53.4 \\
+AD ($p{=}0.3$) & lr $3{\cdot}10^{-4}$ & 82.8 & 55.0 & 57.7 & 47.7 \\
+AD ($p{=}0.3$) & lr $10^{-3}$ & 90.6 & 66.5 & 64.9 & 54.7 \\
+AD ($p{=}0.3$) & \textbf{lr} $\mathbf{3{\cdot}10^{-3}}$ & 91.3 & 67.8 & 64.4 & 57.4 \\
+\midrule
+AD, lr $10^{-3}$ & $p{=}0.1$ & 90.3 & 66.0 & 64.9 & 54.5 \\
+AD, lr $10^{-3}$ & $p{=}0.3$ & 90.6 & 66.5 & \textbf{64.9} & \textbf{54.7} \\
+AD, lr $10^{-3}$ & $p{=}0.5$ & \textbf{90.5} & \textbf{67.1} & 64.8 & 54.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Reproducibility}\label{app:repro}
-Code: \url{https://github.com/azktran/mmfl-missing-modality}. \texttt{notebooks/kaggle\_full\_pipeline.ipynb} extracts the
-embeddings, builds the client partitions, tunes on validation and runs all 122 runs; all results are in
-\texttt{results/runs.jsonl}.
+Code and results: \url{https://github.com/azktran/mmfl-missing-modality}.
+\begin{itemize}
+  \item \nolinkurl{notebooks/kaggle_full_pipeline.ipynb}: extracts the Food-101 embeddings, builds the client
+  partitions, tunes on validation and runs all 122 runs.
+  \item \nolinkurl{notebooks/kaggle_mmimdb.ipynb}: the same for the 44 MM-IMDb runs.
+  \item \nolinkurl{results/runs.jsonl} and \nolinkurl{results/mmimdb/runs.jsonl}: every run; the tables in this paper
+  are generated from them by \nolinkurl{scripts/make_paper_tables.py} and \nolinkurl{scripts/make_mmimdb_table.py}.
+\end{itemize}

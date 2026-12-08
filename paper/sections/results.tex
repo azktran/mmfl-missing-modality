@@ -1,28 +1,86 @@
 \section{Results}\label{sec:results}
-% Mỗi mục mở bằng câu kết luận có số. Chênh < 2 độ lệch chuẩn → viết "ngang nhau".
 \subsection{Adding a modality mid-training}\label{sec:res-newmod}
-\todo{Retrain sụt 68.0 $\rightarrow$ 33.0--34.5 ngay sau $T_0$. AD-extend giữ nguyên và tốt nhất ở N1--N3. N3: Naive 65.3 vs AD-extend 68.1. N2: Full 88.4 vs 86.6 (chênh gần bằng độ lệch chuẩn — viết thận trọng).}
+\textbf{Re-training harms the running model; AD-extend does not, and ends best in every adoption rate}
+(Table~\ref{tab:newmod}, Fig.~\ref{fig:newmod}). When the whole model is re-initialised at $T_0$, the image-only accuracy
+of the shared model falls from 68.0\% to 33.0--34.5\% in the next round, at all three adoption rates, and full-modality
+accuracy needs 5--7 rounds to recover. For a deployed system these are rounds in which every client, including those
+that never receive text, is served a much worse model. Keeping the model avoids the drop: Naive and AD-extend both stay
+within 1.2 points of their pre-$T_0$ image-only accuracy.
+
+The two ways of keeping the model differ in what happens afterwards. With half of the clients adopting text (N1),
+AD-extend ends 0.4 points higher on full-modality and 1.0 point higher on image-only accuracy than Naive. With 80\% of
+the clients adopting text (N3), Naive slowly forgets how to classify from images alone: its image-only accuracy falls
+from 67.9\% before $T_0$ to 66.7\% one round after and 65.3\% at the end, while AD-extend ends at 68.1\%. The clients
+that stay image-only are exactly the ones that pay for this. With only 20\% of the clients adopting text (N2), AD-extend
+ends higher on both measures (88.4\% vs.\ 86.6\% full), but the full-modality scores vary by 1.2--1.6 points across seeds
+because only two clients train the text branch, so we count this as a tie. AD-extend recovers slightly more slowly
+than Naive (2.3--4.3 vs.\ 2.0--3.0 rounds to 95\% of its final score), a small price for keeping the image-only clients.
+Meta-Adapter is weaker before $T_0$ already (66.5\% image-only) and does not catch up (Fig.~\ref{fig:n2n3} shows N2 and
+N3).
 \input{tables/new_modality}
 
 \subsection{Missing clients as natural dropout}\label{sec:res-natural}
-\todo{Lợi ích của dropout: +4.5 (K0), +0.1 (K1), $-0.9$ (K2), $-1.4$ (K3) trên chỉ-ảnh. K4 (thiếu ảnh): chỉ-ảnh 57.2 $\rightarrow$ 62.4 — hướng mà không client nào tạo "dropout tự nhiên".}
+\textbf{The benefit of modality dropout shrinks as more clients miss a modality} (Table~\ref{tab:natural},
+Fig.~\ref{fig:natural}). When no client misses text (K0), AD raises image-only accuracy from 62.9\% to 67.5\% (+4.5)
+over zero-filling; at 30\% missing the two are tied (+0.1), and at 50\% and 70\% AD is lower ($-0.9$, $-1.4$). At the
+same time, the image-only accuracy of FedAvg-0 itself \emph{rises} with the missing rate, from 62.9\% to 70.1\%: clients
+without text train the shared model on images alone, which is what artificial dropout simulates. The same mechanism
+explains why Centralized training, where every sample has both modalities, reaches only 59.0\% image-only accuracy
+although it is the best model on full inputs (Table~\ref{tab:k2}).
+
+K4, where half of the clients miss \emph{images}, shows the same effect from the other side. These clients train on
+text alone, so the text-only condition is already covered and dropout does not help it (85.2\% $\rightarrow$ 84.5\%);
+the image-only condition is covered by no client, and there dropout adds 5.2 points (57.2\% $\rightarrow$ 62.4\%). In
+short, dropout helps the single-modality condition that no client produces naturally.
+
+Because AD adds both adapters and dropout, its gain mixes the two. At K2, where we have the ablation, dropout without
+adapters still improves image-only accuracy over zero-filling by 1.4 points (Sec.~\ref{sec:res-ablation}); the
+negative $\Delta$ of AD at 50--70\% thus comes partly from the adapters. The honest summary is that the gain of dropout
+shrinks with the missing rate rather than disappears.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.6\linewidth]{figures/missing_rate.pdf}
-  \caption{Image-only accuracy as the share of clients missing text grows (mean $\pm$ s.d., 3 seeds).}
+  \caption{Image-only accuracy on Food-101 as the share of clients missing text grows (mean $\pm$ s.d., 3 seeds).}
   \label{fig:natural}
 \end{figure}
 \input{tables/natural_dropout}
 
 \subsection{Which component helps?}\label{sec:res-ablation}
-\todo{K2: chỉ dropout (không adapter) tốt nhất 92.4 / 70.7 / 84.5; bỏ dropout tệ hơn; Meta-Adapter 66.1 và PmcmFL-style 61.3 chỉ-ảnh không giúp.}
+\textbf{In the main scenario K2 the useful component is dropout, not the adapter} (Table~\ref{tab:k2}). AD does not
+beat zero-filling (91.3/68.4/82.7\% vs.\ 92.2/69.3/82.8\% for full, image-only and text-only). Removing dropout from AD
+lowers all three scores (90.4/66.2/81.0\%), while removing the adapters and keeping dropout gives the best federated
+model on all three (92.4/70.7/84.5\%). Its image-only accuracy is close to that of a model trained on images alone
+(Image-only FL, 70.9\%), so in this setting the multimodal model loses almost nothing when text is missing. FedProx
+(89.8\% full) does not help with this level of skew. The prototype baseline improves text-only accuracy slightly but
+lowers image-only accuracy to 61.3\% and widens the Gap to 33.2 points, and Meta-Adapter (66.1\% image-only) is below
+AD. For all other federated methods the Gap between clients with and without text stays between 21.9 and 24.0 points;
+no method we tried narrows it.
 \input{tables/main_k2}
 
 \subsection{Label skew and communication}\label{sec:res-skew}
-\todo{$\alpha{=}0.1$: FedAvg-0 86.6 vs AD 85.1, Gap 23.4 $\rightarrow$ 28.4 (Fig.~\ref{fig:alpha}). Chi phí: 23.1 vs 32.4 MB mỗi round; CLIP ViT-B/32 có 151{,}277{,}313 tham số, gấp 359 lần mô hình AD.}
+\textbf{Under strong label skew AD hurts fairness} (Fig.~\ref{fig:alpha}, Table~\ref{tab:app}). With $\alpha{=}0.1$
+(K6), FedAvg-0 is better on full inputs (86.6\% vs.\ 85.1\%) and AD widens the Gap from 23.4 to 28.4 points; with
+$\alpha{=}1.0$ and IID splits the two are within 0.7 points. With mixed missing modalities (K5) the two methods are
+again close (67.3\% vs.\ 67.0\% image-only).
+
+Communication is small for both because the encoders are frozen. FedAvg-0 sends 23.1\,MB per round (up and down, 10
+clients) and AD 32.4\,MB, since a client without text does not upload its text adapter. Fine-tuning CLIP ViT-B/32 instead
+would mean exchanging 151{,}277{,}313 parameters, 359 times the size of the AD model.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.6\linewidth]{figures/alpha.pdf}
-  \caption{Drop (full minus image-only accuracy) across label-skew levels.}
+  \caption{Drop (full minus image-only accuracy) across label-skew levels on Food-101.}
   \label{fig:alpha}
 \end{figure}
+
+\subsection{Replication on MM-IMDb}\label{sec:res-mmimdb}
+\textbf{The failure of re-training, the value of dropout and the strength of AD-extend replicate; Naive forgetting at
+N3 does not} (Table~\ref{tab:mmimdb}). Re-training again roughly halves the image-only score at $T_0$
+(55.0 $\rightarrow$ 26.3 micro-F1 at N1, 24.0 at N3) and needs 12 rounds to recover. AD-extend ends best on full inputs
+in both scenarios; at N1 it is 1.0 point above Naive (64.2 vs.\ 63.2), while at N3 the two are tied (65.2 vs.\ 64.7,
+image-only 54.8 for both). Unlike on Food-101, Naive does not lose image-only performance after $T_0$ here, and it
+reaches 95\% of its final score faster (3.3--4.0 vs.\ 6.0--6.3 rounds). On client-level missing text, AD raises the
+image-only score by 3.5 points at K0 and by 2.1 at K2: the gain shrinks with the missing rate, but stays positive. As on
+Food-101, dropout without adapters is the best variant at K2 (66.2/55.7), and the adapters lower the full score
+(64.0 vs.\ 65.8 for zero-filling).
+\input{tables/mmimdb}

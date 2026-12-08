@@ -1,14 +1,27 @@
 \section{Related Work}\label{sec:related}
-% Ghi chú đã kiểm: docs/related_work.md. Ba đoạn, mỗi đoạn kết bằng "khác chúng tôi ở…".
 \paragraph{FL with missing modalities.}
-\todo{PmcmFL~\citep{bao2023pmcmfl}, Fed-PRIME~\citep{phung2025fedprime}, FedMultimodal~\citep{feng2023fedmultimodal},
-CreamFL~\citep{yu2023creamfl}, CAR-MFL~\citep{poudel2024carmfl}, missing-aware prompts~\citep{lee2023missingprompt};
-repo~\citep{shah2026fmm}. Tất cả giữ tập modality cố định.}
+PmcmFL~\citep{bao2023pmcmfl} keeps a library of class prototypes per modality and uses them to fill in a missing
+modality during training and single-modality inference. Fed-PRIME~\citep{phung2025fedprime} tunes prompts on a frozen
+ViLT and aligns prompts for different missing patterns across clients; it also uses UPMC Food-101.
+CreamFL~\citep{yu2023creamfl} and CAR-MFL~\citep{poudel2024carmfl} rely on a public multimodal dataset at the server
+for knowledge transfer or retrieval, and FedMultimodal~\citep{feng2023fedmultimodal} benchmarks fusion and missing
+modalities across tasks. In centralised training, missing-aware prompts~\citep{lee2023missingprompt} handle missing
+modalities with a frozen backbone. A public repository~\citep{shah2026fmm} combines frozen CLIP, adapters and modality
+dropout in FL and finds that dropout does not beat zero-filling. All of these keep the set of modalities of each client
+fixed during training; we study what happens when it grows, and we explain when dropout helps.
 
 \paragraph{Frozen foundation models and adapters in FL.}
-\todo{FedCLIP~\citep{lu2023fedclip} (adapter cho CLIP, chỉ ảnh); CLIP~\citep{radford2021clip}; khởi tạo bằng 0 như LoRA~\citep{hu2022lora}.}
+FedCLIP~\citep{lu2023fedclip} trains an attention-based adapter on top of a frozen CLIP image encoder and communicates
+only the adapter; it studies single-modality image tasks. We follow the same frozen-encoder design but with two
+modalities, and initialise the new adapter at zero output as LoRA~\citep{hu2022lora} does for its update, so that adding
+it does not change the model.
 
 \paragraph{Modalities that change over time.}
-\todo{Wagner et al.~\citep{wagner2025brainfl}: client MỚI với modality mới gia nhập; Tun et al.~\citep{tun2024layerwise}:
-chỉ thảo luận; FedMChain~\citep{zhang2026fedmchain}: lịch train theo pha; Harmony~\citep{song2025harmony}: tập trung;
-3FM~\citep{tran2023threefm}: meta-learning. Khác: một PHẦN client đang có nhận modality, đo thiệt hại cho client còn lại.}
+Closest to our work, \citet{wagner2025brainfl} study a federation for brain MRI in which a \emph{new} client with a new
+modality joins after training; they initialise the new input channel from an existing one so that old clients stay
+stable. \citet{tun2024layerwise} discuss adding encoders for new modalities with frozen old encoders and modality
+dropout, but report no experiments on it. FedMChain~\citep{zhang2026fedmchain} trains modalities one after another
+in phases, a schedule chosen by design for all clients. Harmony~\citep{song2025harmony} studies modality-incremental
+learning in the centralised setting, and 3FM~\citep{tran2023threefm} meta-learns a federated model that adapts to new
+modalities. In our setting, by contrast, a \emph{subset of existing} clients gains a modality, the others keep
+participating without it, and we measure the harm to those clients.

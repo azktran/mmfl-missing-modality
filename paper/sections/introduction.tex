@@ -1,28 +1,44 @@
 \section{Introduction}\label{sec:intro}
-% Dàn bài: 4 đoạn (vấn đề → vì sao khó → nhóm làm gì → đóng góp). Hình 1 = new_modality.pdf.
-\todo{Đoạn 1 — vấn đề: FL đa phương thức; thiếu modality là chuyện thường; modality mới được triển khai dần (thiết bị mới, form nhập liệu mới).}
+Federated learning (FL) trains a shared model on data that stays with its owners~\citep{mcmahan2017fedavg}. Many
+federated tasks are multimodal: a hospital network holds scans and reports, a food-delivery platform holds dish photos
+and menu descriptions. Real clients rarely hold every modality, and a line of work studies how to train when some
+clients miss one~\citep{bao2023pmcmfl,phung2025fedprime,feng2023fedmultimodal,poudel2024carmfl}. These methods share an
+assumption that is easy to overlook: the set of modalities each client has is \emph{fixed} for the whole training run.
+In deployed systems this is often false. A new device, a new input form or a new data-sharing agreement adds a modality
+at some clients while the federation is already running, and the other clients may adopt it much later or never.
 
-\todo{Đoạn 2 — vì sao khó: thêm nhánh mới có thể phá model đang chạy; train lại thì tốn và làm client cũ chịu thiệt (Retrain: 68.0 $\rightarrow$ 33.0, Fig.~\ref{fig:newmod}).}
+Adding a modality to a model that is already serving clients is not free. Re-training from scratch throws away the
+current model: in our experiments the image-only accuracy of the shared model on Food-101 falls from 68.0\% to 33.0\%
+in the round after the switch (Fig.~\ref{fig:newmod}), and the image-only clients, who gain nothing from the new
+modality, pay for it. Keeping the model and attaching a new branch avoids the restart, but a randomly initialised branch
+changes the model's output from the first round, and if most clients start relying on the new modality the shared model
+can drift away from the clients that do not have it.
 
-\todo{Đoạn 3 — nhóm làm gì: nghiên cứu thực nghiệm có kiểm soát; cùng model, cùng cách chia client, mỗi lần đổi một yếu tố.}
+We study this \emph{growing-modality} setting empirically. We keep the encoders frozen (CLIP
+ViT-B/32~\citep{radford2021clip}), train a small fusion model with FedAvg, and vary one factor at a time: which
+strategy is used to add text, how many clients receive it, and how many clients miss a modality from the start. The main
+study uses UPMC Food-101~\citep{wang2015upmc} with 10 non-IID clients and 3 seeds; we repeat the key experiments on
+MM-IMDb~\citep{arevalo2017gmu} to check which findings hold on a second, multi-label dataset.
 
 Our contributions are:
 \begin{itemize}
-  \item \textbf{Problem.} We formalise the growing-modality setting, in which a fraction $q$ of existing clients gains a
-  modality at round $T_0$, together with an evaluation protocol: harm right after $T_0$, recovery time, and the gap
-  between clients with and without the new modality.
-  \item \textbf{Method and evidence.} Identity-initialised adapters with modality dropout (AD-extend) are the best of
-  the compared strategies at $q \in \{20, 50, 80\}\%$; re-training halves the image-only accuracy at $T_0$, and naive
-  extension leaves image-only clients behind at $q{=}80\%$ (65.3\% vs.\ 68.1\%).
-  \item \textbf{Observation.} Missing clients act as natural modality dropout: the benefit of artificial dropout
-  shrinks as more clients miss a modality (Food-101: from +4.5 points to none; MM-IMDb: from +3.5 to +2.1); ablations show that dropout, not the
-  adapter, is the useful component.
+  \item \textbf{Problem.} We formalise the growing-modality setting, in which a fraction $q$ of the existing clients
+  gains a modality at round $T_0$, together with an evaluation protocol: harm to the running model right after $T_0$,
+  recovery time, and the gap between clients with and without the new modality.
+  \item \textbf{Method and evidence.} An identity-initialised adapter with modality dropout (AD-extend) adds text
+  without hurting the running model and ends best or tied for best at $q \in \{20, 50, 80\}\%$. Re-training roughly
+  halves image-only performance at $T_0$ on both datasets. On Food-101, naive extension leaves image-only clients behind
+  at $q{=}80\%$ (65.3\% vs.\ 68.1\%); this effect does not appear on MM-IMDb.
+  \item \textbf{Observation.} Clients that miss a modality act as natural modality dropout: the image-only gain of
+  adapters with dropout over zero-filling shrinks as more clients miss text (Food-101: from +4.5 to $-0.9$ points at
+  50\% missing; MM-IMDb: from +3.5 to +2.1),
+  and ablations on both datasets show that dropout, not the adapter, is the useful component.
 \end{itemize}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.75\linewidth]{figures/new_modality.pdf}
-  \caption{Accuracy on the full test set when text appears at 50\% of the clients at round $T_0{=}25$ (N1, mean of 3
-  seeds). Re-training collapses at $T_0$; AD-extend keeps the existing model and ends highest.}
+  \caption{Full-modality accuracy on Food-101 when text appears at 50\% of the clients at round $T_0{=}25$ (N1, mean of
+  3 seeds). Re-training collapses at $T_0$; AD-extend keeps the running model and ends highest.}
   \label{fig:newmod}
 \end{figure}

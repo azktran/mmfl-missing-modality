@@ -1,5 +1,4 @@
 \section{Method}\label{sec:method}
-% Nguồn: docs/implementation.md, src/mmfl/models/reference.py. Hình 2 = architecture.pdf.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/architecture.pdf}
@@ -10,15 +9,40 @@
 
 \paragraph{Shared model.}
 Each modality $m$ is encoded once by frozen CLIP ViT-B/32~\citep{radford2021clip} into $x_m \in \mathbb{R}^{512}$ and
-passed through a residual adapter
+passed through a residual adapter (Fig.~\ref{fig:arch})
 \begin{equation}
   A_m(x_m) = x_m + W^{\uparrow}_m\,\mathrm{ReLU}(W^{\downarrow}_m x_m), \qquad W^{\downarrow}_m \in \mathbb{R}^{64\times512},\;
   W^{\uparrow}_m \in \mathbb{R}^{512\times64}.
 \end{equation}
-\todo{Nhân với bit mask $\mu_m$, nối $[\mu_{\text{img}} A_{\text{img}},\, \mu_{\text{txt}} A_{\text{txt}},\, \mu]$, fusion 256, head 101 lớp; 421{,}093 tham số (không adapter: 288{,}869).}
+Let $\mu = (\mu_{\text{img}}, \mu_{\text{txt}}) \in \{0,1\}^2$ indicate which modalities a sample has. The classifier is
+\begin{equation}
+  f(x) = W_{\text{head}}\,\mathrm{ReLU}\big(W_{\text{fuse}}\,[\mu_{\text{img}} A_{\text{img}}(x_{\text{img}});\;
+  \mu_{\text{txt}} A_{\text{txt}}(x_{\text{txt}});\; \mu]\big),
+\end{equation}
+with a 256-unit fusion layer. A missing modality therefore enters as zeros, and the two mask bits tell the model which
+case it is in. For Food-101 the model has 421{,}093 trainable parameters, or 288{,}869 without adapters. We call the
+model without adapters and without dropout \emph{FedAvg-0} (zero-filling) and the model with adapters and dropout
+\emph{AD}.
 
-\paragraph{Modality dropout.} \todo{ẩn một modality của mẫu đủ với xác suất $p$; không bao giờ ẩn cả hai~\citep{neverova2016moddrop}; $p{=}0.5$ chọn trên validation.}
+\paragraph{Modality dropout.}
+During local training, each sample that has both modalities hides one of them, chosen uniformly, with probability
+$p$; a sample never loses both~\citep{neverova2016moddrop}. This teaches the shared model to work on a single modality.
+$p$ is chosen on validation data (Sec.~\ref{sec:exp}).
 
-\paragraph{Modality-aware aggregation.} \todo{client không gửi adapter của modality nó không có; server lấy trung bình mỗi adapter trên client có modality đó.}
+\paragraph{Modality-aware aggregation.}
+A client never uploads the adapter of a modality it does not have, since that adapter received no gradient. The server
+averages each adapter over the clients that sent it, weighted by their number of samples, and averages the fusion
+layer and head over all clients as in FedAvg~\citep{mcmahan2017fedavg}.
 
-\paragraph{AD-extend for a new modality.} \todo{$W^{\uparrow}_{\text{txt}}{=}0$ nên $A_{\text{txt}}$ là phép đồng nhất lúc thêm; trước $T_0$ nhánh chữ không nhận gradient (đầu vào bị nhân 0), nên cách khởi tạo quyết định cú sốc tại $T_0$; giữ dropout. So sánh: Retrain, Naive, Meta-Adapter (FOMAML một bước~\citep{finn2017maml,nichol2018reptile}, rút gọn từ 3FM~\citep{tran2023threefm}).}
+\paragraph{AD-extend: adding a modality mid-training.}
+The text adapter is part of the model from round 1, but before $T_0$ its input is multiplied by $\mu_{\text{txt}}{=}0$, so
+it receives no gradient and is still at its initial value when text arrives. How it is initialised therefore decides
+the shock at $T_0$. AD-extend sets $W^{\uparrow}_{\text{txt}}{=}0$, so that $A_{\text{txt}}$ is the identity when text
+is added and the text path starts from the frozen CLIP embedding, and keeps modality dropout so that the shared model
+must stay good on images alone while text-holding clients start using text. Image-only clients keep participating as
+before. We compare AD-extend with three alternatives:
+\textbf{Retrain} re-initialises the whole model at $T_0$ and trains it with all modalities now available;
+\textbf{Naive} keeps the model but uses a randomly initialised text adapter and no dropout;
+\textbf{Meta-Adapter}, a simplified version of 3FM~\citep{tran2023threefm}, trains the adapters with first-order
+MAML~\citep{finn2017maml,nichol2018reptile} (one inner step, inner learning rate 0.01) so that they adapt quickly to a
+new modality.

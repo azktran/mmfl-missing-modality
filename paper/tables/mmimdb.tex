@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Replication on MM-IMDb (23 genres, multi-label; micro-F1, \%, mean $\pm$ s.d.\ over 3 seeds; $p{=}0.3$ chosen on validation). Top: client-level missing text. Bottom: text added at $T_0{=}25$; image-only micro-F1 at $T_0{-}1$ is 54.9--55.0 for all methods.}
+\label{tab:mmimdb}
+\begin{tabular}{llccc}
+\toprule
+Scen. & Method & Full & Image only & Text only \\
+\midrule
+\multirow{2}{*}{K0} & FedAvg-0 & 66.3\,$\pm$\,0.1 & 50.7\,$\pm$\,0.5 & 58.9\,$\pm$\,0.3 \\
+ & AD (adapter + dropout) & 65.5\,$\pm$\,0.5 & 54.2\,$\pm$\,0.3 & 57.4\,$\pm$\,0.8 \\
+\midrule
+\multirow{4}{*}{K2} & FedAvg-0 & 65.8\,$\pm$\,0.5 & 53.4\,$\pm$\,0.8 & 56.1\,$\pm$\,1.3 \\
+ & AD (adapter + dropout) & 64.0\,$\pm$\,0.2 & 55.5\,$\pm$\,0.1 & 54.6\,$\pm$\,0.9 \\
+ & \quad w/o dropout & 62.7\,$\pm$\,0.4 & 54.4\,$\pm$\,0.2 & 51.1\,$\pm$\,1.0 \\
+ & \quad w/o adapter (dropout only) & 66.2\,$\pm$\,0.4 & 55.7\,$\pm$\,0.2 & 55.9\,$\pm$\,1.7 \\
+\bottomrule
+\end{tabular}
+\\[6pt]
+\begin{tabular}{llcccc}
+\toprule
+Scen. & Method & Img.\ @$T_0{+}1$ & Full (final) & Img.\ (final) & Recovery \\
+\midrule
+\multirow{3}{*}{N1} & Retrain & 26.3\,$\pm$\,3.6 & 64.1\,$\pm$\,0.5 & 54.9\,$\pm$\,0.3 & 12.0\,$\pm$\,1.7 \\
+ & Naive & 55.7\,$\pm$\,0.2 & 63.2\,$\pm$\,0.5 & 55.2\,$\pm$\,0.1 & 3.3\,$\pm$\,0.6 \\
+ & AD-extend & 55.7\,$\pm$\,0.2 & 64.2\,$\pm$\,0.2 & 55.6\,$\pm$\,0.3 & 6.0\,$\pm$\,1.0 \\
+\midrule
+\multirow{3}{*}{N3} & Retrain & 24.0\,$\pm$\,5.4 & 65.1\,$\pm$\,0.4 & 54.4\,$\pm$\,0.1 & 12.0\,$\pm$\,1.0 \\
+ & Naive & 55.5\,$\pm$\,0.3 & 64.7\,$\pm$\,0.2 & 54.8\,$\pm$\,0.3 & 4.0\,$\pm$\,1.0 \\
+ & AD-extend & 55.8\,$\pm$\,0.1 & 65.2\,$\pm$\,0.2 & 54.8\,$\pm$\,0.3 & 6.3\,$\pm$\,0.6 \\
+\bottomrule
+\end{tabular}
+\end{table}

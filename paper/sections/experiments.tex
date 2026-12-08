@@ -1,11 +1,40 @@
 \section{Experimental Setup}\label{sec:exp}
-% Nguồn: docs/data_pipeline.md, docs/evaluation.md, results/chosen_hparams.txt. Mọi số đã kiểm.
-\paragraph{Data.} UPMC Food-101~\citep{wang2015upmc}: 67{,}972 training and 22{,}716 test image--text pairs over 101
-classes (591--713 training samples per class), following the split of~\citep{lee2023missingprompt} with validation merged
-into training and samples without text removed. Embeddings are computed once with CLIP ViT-B/32 (fp16, L2-normalised).
+\paragraph{Data.} UPMC Food-101~\citep{wang2015upmc} has image--text pairs (web images and the text of the page they
+come from) for 101 dishes. Following~\citep{lee2023missingprompt}, we merge validation into training and drop samples
+without text, which leaves 67{,}972 training and 22{,}716 test pairs (591--713 training samples per class). For the
+replication we use MM-IMDb~\citep{arevalo2017gmu}: movie posters and the first plot paragraph, labelled with any of 23
+genres (multi-label). We use its standard split with the development set merged into training and drop movies without
+a plot or genre; after holding out validation, about 16.3k pairs remain for training. All images and texts are
+encoded once with OpenAI CLIP ViT-B/32 (fp16, L2-normalised); training then works on these embeddings only.
 
-\paragraph{Federation.} \todo{10 client; 10\% validation phân tầng tách trước khi chia; Dirichlet $\alpha{=}0.5$; cùng seed thì cùng cách chia cho mọi kịch bản; 50 round, mọi client tham gia, 1 epoch cục bộ, Adam, batch 64; mô phỏng tuần tự (không dùng Flower).}
+\paragraph{Federation.} We first hold out a stratified 10\% of the training data for validation, then split the rest
+over $K{=}10$ clients with a Dirichlet label split ($\alpha{=}0.5$ unless stated; on MM-IMDb by each movie's first
+listed genre). For a given seed every scenario uses the same partition, so scenarios differ only in which modalities
+the clients have. On Food-101 a client holds 4{,}172--7{,}768 samples. Training runs for 50 rounds with all clients
+in every round, one local epoch, Adam and batch size 64. Food-101 uses cross-entropy; MM-IMDb uses binary
+cross-entropy over the 23 genres and predicts every genre whose logit is positive. Federated training is simulated
+sequentially in PyTorch on one machine.
 
-\paragraph{Hyper-parameters.} \todo{lr $\in\{3{\cdot}10^{-4}, 10^{-3}, 3{\cdot}10^{-3}\}$ và $p \in \{0.1, 0.3, 0.5\}$ chọn trên validation (K2, seed 0): lr $=3{\cdot}10^{-3}$ dùng chung cho mọi phương pháp, $p{=}0.5$ (chọn ở lr $=10^{-3}$). Bảng ở Phụ lục~\ref{app:tune}.}
+\paragraph{Hyper-parameters.} All choices use the validation split of K2 with seed 0; the test set is only used for
+the final configurations. The learning rate is chosen from $\{3{\cdot}10^{-4}, 10^{-3}, 3{\cdot}10^{-3}\}$ by the mean
+full-modality score of FedAvg-0 and AD, and is shared by all methods; $3{\cdot}10^{-3}$ wins on both datasets. The
+dropout rate $p \in \{0.1, 0.3, 0.5\}$ is chosen for AD at learning rate $10^{-3}$ by the mean of the full and image-only
+scores: $p{=}0.5$ on Food-101 and $p{=}0.3$ on MM-IMDb. All methods with dropout use the chosen $p$
+(App.~\ref{app:tune}).
 
-\paragraph{Baselines and metrics.} \todo{FedAvg-0~\citep{mcmahan2017fedavg}, FedProx~\citep{li2020fedprox} ($\mu{=}0.01$), Local, Centralized, Image/Text-only FL, PmcmFL-style (rút gọn). Accuracy trên toàn bộ tập test ở 3 điều kiện (đủ / chỉ ảnh / chỉ chữ); Gap; trung bình $\pm$ độ lệch chuẩn (ddof 1) qua 3 seed. Kaggle 2$\times$T4, 122 lần chạy, khoảng 1 phút mỗi lần; P0+P1 chạy hai lần cho kết quả trùng khớp.}
+\paragraph{Baselines.} Besides FedAvg-0, AD and its ablations, we run FedProx~\citep{li2020fedprox} ($\mu{=}0.01$);
+\emph{Local}, where each client trains alone (mean over clients); \emph{Centralized}, trained on the pooled data with
+every modality present; \emph{Image-only FL} and \emph{Text-only FL}, which use a single modality for training and
+testing; and \emph{PmcmFL-style}, a simplified version of~\citep{bao2023pmcmfl} that fills a missing modality with the
+class prototype of that modality during training and with a similarity-weighted mix of prototypes at test time.
+
+\paragraph{Metrics.} We evaluate the shared model on the whole test set under three conditions, \emph{full} (both
+modalities), \emph{image only} and \emph{text only}, by overriding the mask. Food-101 reports accuracy; MM-IMDb reports
+micro-F1. \emph{Gap} is the mean score of clients with all modalities minus the mean score of clients missing one,
+where each client's score weights the per-class test score by the client's own label distribution and uses the
+modalities the client actually has. Every number is the mean $\pm$ sample standard deviation over 3 seeds. Following
+our own rule, we call two methods tied when their means differ by less than about two standard deviations.
+
+\paragraph{Runs.} Food-101: 122 runs (8 for tuning, 114 for the 12 scenarios); MM-IMDb: 44 runs (8 for tuning, 36 for
+K0, K2, N1 and N3). Everything ran on Kaggle with two T4 GPUs, about one minute per run. We ran the main Food-101
+experiments twice and obtained identical numbers.

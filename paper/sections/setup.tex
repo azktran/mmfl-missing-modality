@@ -1,7 +1,27 @@
 \section{Problem Setup}\label{sec:setup}
-% Nguồn: docs/scenarios.md, docs/new_modality.md. Bảng 1 = tables/scenarios.tex.
-\todo{Ký hiệu: $K{=}10$ client; client $k$ có dữ liệu $D_k$ và tập modality $\mathcal{M}_k(t) \subseteq \{\text{img}, \text{txt}\}$ phụ thuộc round $t$.
-Thiếu modality theo client (K0--K8). Modality mới: trước $T_0$ mọi client chỉ có ảnh, từ $T_0$ một tỉ lệ $q$ nhận thêm chữ (N1--N3).
-Ba mục tiêu đánh giá: thiệt hại ngay sau $T_0$, số round hồi phục, Gap.}
+We consider $K$ clients, each with a local dataset $D_k$ of image--text pairs and a set of available modalities
+$\mathcal{M}_k(t) \subseteq \{\text{img}, \text{txt}\}$ that may depend on the training round $t$. A client uses only the
+modalities in $\mathcal{M}_k(t)$, both for local training and when it later uses the shared model. The server runs $R$
+rounds of federated training and produces one shared model. Table~\ref{tab:scenarios} lists the scenarios.
+
+\paragraph{Client-level missing modality (K0--K8).}
+$\mathcal{M}_k(t)$ is constant over time. In K1--K3 a fraction of 30/50/70\% of the clients has no text; in K4 half of
+the clients has no image; in K5 half of the clients misses a modality, text for one half of them and images for the other. K6--K8 repeat
+K2 with stronger ($\alpha{=}0.1$) or weaker ($\alpha{=}1.0$, IID) label skew. K0 is the reference with no missing
+modality.
+
+\paragraph{Growing modality (N1--N3).}
+Before round $T_0$ every client has only images. From $T_0$ on, a fraction $q$ of the clients also has text:
+$q = 50\%$ (N1), $20\%$ (N2) and $80\%$ (N3). The remaining clients stay image-only until the end. We use $T_0{=}25$
+of $R{=}50$ rounds, so the model is well trained on images when text arrives.
+
+\paragraph{What we measure.}
+A good strategy for adding a modality should satisfy three goals.
+(a)~\emph{No harm to the running model}: the image-only score of the shared model should not drop when text is added;
+we compare it at rounds $T_0{-}1$ and $T_0{+}1$.
+(b)~\emph{Fast benefit}: the full-modality score should quickly reach its final level; we count the rounds after
+$T_0$ until it first reaches 95\% of its final value.
+(c)~\emph{Fairness}: clients without the new modality should not fall behind; we report the final image-only score and
+the gap between clients with and without text (Sec.~\ref{sec:exp}).
 
 \input{tables/scenarios}

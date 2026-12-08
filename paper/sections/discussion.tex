@@ -1,7 +1,40 @@
 \section{Discussion and Limitations}\label{sec:discussion}
-\todo{Vì sao "dropout tự nhiên"; vì sao AD-extend hơn rõ nhất ở N3; gợi ý chỉnh $p$ theo tỉ lệ client thiếu.
-MM-IMDb (docs/results\_mmimdb.md): lặp lại Retrain sụt, AD-extend tốt nhất, dropout > adapter; KHÔNG lặp lại N3-Naive. Giới hạn: MM-IMDb chỉ chạy rút gọn; chữ Food-101 rất lộ tên món (Text-only FL 84.2\%); FL mô phỏng, 10 client, tham gia đủ; PmcmFL và Meta-Adapter rút gọn;
-Gap 22--25 điểm chưa thu hẹp được; chỉ thử thêm chữ sau ảnh. Nhất quán với~\citep{shah2026fmm} ở K2.}
+\paragraph{Why missing clients act as dropout.}
+Modality dropout exists to show the model inputs with one modality hidden. In FL with client-level missing
+modalities, the clients that miss a modality already provide such inputs, every round and with real data. Once enough
+of them participate, artificial dropout on the complete clients adds little, and it still costs some full-modality
+signal. K4 confirms that what matters is coverage of each single-modality condition, not the missing rate as such.
+A practical rule follows: tune $p$ to the share of clients that miss a modality, and keep it high only for the
+condition that no client covers. Our results agree with the finding of~\citep{shah2026fmm} that dropout does not
+clearly beat zero-filling at 50\% missing, and explain it.
+
+\paragraph{When naive extension forgets image-only clients.}
+On Food-101 the text is very informative (Text-only FL reaches 84.2\%, Image-only FL 70.9\%). When 80\% of the clients
+start using text, the shared fusion layer leans on text, and nothing in Naive keeps it good on images alone; dropout
+in AD-extend does. On MM-IMDb the two modalities are about equally informative (image-only and text-only scores of
+about 55--56 micro-F1 at K2), and we see no forgetting. We therefore read the N3 result as a risk that grows with the
+strength of the new modality, not as a general law; testing this needs datasets where the strength of the modalities
+can be varied.
+
+\paragraph{Recommendations.} For adding a modality to a running federation, (i) do not re-train from scratch;
+(ii) initialise the new branch so that it does not change the model when added; (iii) keep modality dropout while the
+new modality spreads, since it protects clients that do not have it and costs at most a few rounds of recovery.
+
+\paragraph{Limitations.}
+(1)~MM-IMDb covers only four scenarios (K0, K2, N1, N3), so the missing-rate curve and N2 rest on Food-101 alone.
+(2)~Federation is simulated with 10 clients that all participate in every round; partial participation and many
+small clients may change the picture. (3)~PmcmFL-style and Meta-Adapter are simplified re-implementations, not the
+original methods. (4)~The Gap of 22--25 points between clients with and without text stays almost the same for every
+method; we did not find a way to narrow it. (5)~We only add text after images, with a single $T_0$; the reverse
+order and several arrival times remain open. (6)~We use frozen CLIP embeddings; fine-tuning the encoders may behave
+differently.
 
 \section{Conclusion}\label{sec:conclusion}
-\todo{4--5 câu: 3 đóng góp kèm số; hướng tiếp: MM-IMDb, tham gia một phần mỗi round, thu hẹp Gap.}
+We studied multimodal FL in which a modality appears at some clients during training. Re-training from scratch
+roughly halves the image-only performance of the running model on both Food-101 and MM-IMDb, while an
+identity-initialised adapter with modality dropout (AD-extend) adds text without that drop and ends best or tied for
+best at every adoption rate we tested; on Food-101 it also prevents image-only clients from falling behind when most
+clients adopt text. Clients that miss a modality act as natural dropout, so the benefit of artificial dropout shrinks
+as they become more common, and dropout rather than the adapter is the component that helps. Future work should cover
+partial participation, more arrival patterns and datasets, and methods that narrow the remaining gap between clients
+with and without a modality.

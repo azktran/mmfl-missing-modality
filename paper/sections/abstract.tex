@@ -1,13 +1,15 @@
 \begin{abstract}
-% BẢN NHÁP — chỉnh lại sau khi các mục khác xong.
 Multimodal federated learning (FL) usually assumes that the set of modalities is fixed: a client either has a modality
 for the whole training run or never has it. In practice, new sensors and input forms are rolled out gradually, so a
 modality can appear at only some clients in the middle of training. We study this \emph{growing-modality} setting with
-frozen CLIP ViT-B/32 embeddings on UPMC Food-101 (101 classes, 10 non-IID clients), and check the main findings on MM-IMDb. Re-training from scratch when text
-appears halves the image-only accuracy of the existing model (68.0\% $\rightarrow$ 33.0\%), and on Food-101 naively
-attaching a randomly initialised text branch leaves image-only clients behind when most clients adopt text (65.3\%). Extending the
-model with an identity-initialised adapter and modality dropout (AD-extend) avoids both failures and is best in all
-three adoption rates (20/50/80\%). We further observe that clients that miss a modality act as \emph{natural modality
-dropout}: the gain of artificial dropout shrinks as more clients miss a modality
-(Food-101: +4.5 points with no missing clients, none at 30--70\%; MM-IMDb: +3.5 to +2.1 micro-F1). Code, client partitions and all 122 runs are released.
+frozen CLIP ViT-B/32 embeddings on UPMC Food-101 (101 classes, 10 non-IID clients) and repeat the key experiments on
+MM-IMDb (23 genres, multi-label). Re-training from scratch when text appears roughly halves the image-only performance
+of the running model on both datasets (Food-101: 68.0\% $\rightarrow$ 33.0\%; MM-IMDb: 55.0 $\rightarrow$ 26.3
+micro-F1). Extending the model with an identity-initialised text adapter and modality dropout (AD-extend) causes no
+such drop and ends best or tied for best in every adoption rate we test. On Food-101, naively attaching a randomly
+initialised text branch also leaves image-only clients behind when 80\% of clients adopt text (65.3\% vs.\ 68.1\%), an
+effect we do not see on MM-IMDb. We further observe that clients that miss a modality act as \emph{natural modality
+dropout}: the image-only gain of adapters with dropout over zero-filling shrinks as more clients miss text (Food-101: +4.5
+points with no missing clients, $-0.9$ at 50\%; MM-IMDb: +3.5 to +2.1), and ablations on both datasets show that
+dropout, not the adapter, is the useful component. Code, client partitions and all 166 runs are released.
 \end{abstract}
