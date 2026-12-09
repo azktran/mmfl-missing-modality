@@ -29,10 +29,12 @@ results/                  run_plan.csv, thống kê split, bảng/hình (results
 git clone https://github.com/azktran/mmfl-missing-modality
 cd mmfl-missing-modality
 pip install -r requirements.txt && pip install -e .
-pytest                      # 40+ test, khoảng 20 giây trên CPU
+pytest                      # 52 test, khoảng 20 giây trên CPU
 ```
 
 ## Tái lập toàn bộ kết quả
+
+Hướng dẫn đầy đủ cho cả 3 đợt (214 lần chạy), kể cả cách kiểm tra số có khớp bài không: **[REPRODUCE.md](REPRODUCE.md)**.
 
 Cách nhanh nhất: mở `notebooks/kaggle_full_pipeline.ipynb` trên Kaggle (GPU + Internet + thêm dataset UPMC Food-101), Run All.
 Chạy tay từng bước:
