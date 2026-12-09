@@ -48,3 +48,22 @@ def test_diagnostics_in_history():
     assert all("txt_share" in x for x in h)
     assert "upd_cos" not in h[0] and "upd_cos" in h[-1]  # chỉ có khi cả hai nhóm client cùng tồn tại
     assert -1 <= h[-1]["upd_cos"] <= 1
+
+
+def test_deterministic_mode_repeats_exactly(monkeypatch):
+    import yaml
+    from mmfl.data.splits import make_split
+    from mmfl.fl.simulator import run
+    from mmfl.utils.seed import set_seed
+
+    cfg = yaml.safe_load(open("configs/default.yaml"))
+    cfg["fl"]["rounds"] = 2
+    cfg["fl"]["num_clients"] = 4
+    y = torch.from_numpy(np.random.default_rng(0).integers(0, 5, 400))
+    fs = FeatureSet(torch.randn(400, 512), torch.randn(400, 512), y, 5)
+    out = []
+    for _ in range(2):
+        set_seed(0, deterministic=True)
+        res = run(cfg, make_split(cfg, y.numpy(), 0), fs, fs, "adapter")
+        out.append(res["final"]["full"]["acc"])
+    assert out[0] == out[1]

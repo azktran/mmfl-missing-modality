@@ -69,6 +69,25 @@ python scripts/analyze_text_strength.py results/text_strength/runs.jsonl --outdi
 `run_plan.py` bỏ qua lần chạy đã có trong file kết quả: tắt giữa chừng thì chạy lại đúng lệnh đó là chạy tiếp.
 Muốn chạy thử nhanh trước: `python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter seed=0 fl.rounds=3 -v`.
 
+## Để mọi máy ra cùng số
+
+Hai nguồn làm số lệch giữa các máy, và cách khử từng nguồn:
+
+1. **Embedding CLIP** (trích trên GPU khác nhau có thể lệch ở chữ số cuối của fp16). Cách khử: cả nhóm dùng **chung một bộ embedding** thay vì tự trích.
+   - Trên Kaggle: gắn embedding có sẵn làm Input — hoặc Output của notebook chính cũ (thư mục `mmfl/feats/`, chủ notebook phải chia sẻ notebook cho bạn), hoặc dataset embedding trên HuggingFace/Kaggle (thư mục `food101/`, `mmimdb/`). Notebook tự nhận ra và bỏ qua bước trích.
+   - Chạy tay: `python scripts/hf_feats.py download feats --repo <tài-khoản>/mmfl-clip-feats --subdir food101`.
+   - Kiểm tra đúng bộ: `python scripts/feats_manifest.py feats --check results/feats_food101.sha256` phải in **KHỚP HOÀN TOÀN**. Notebook tự chạy bước kiểm tra này.
+2. **Phép tính khi huấn luyện** (GPU chọn thuật toán nhanh nhưng không tất định). Cách khử: đặt biến môi trường `MMFL_DETERMINISTIC=1` trước khi chạy (`os.environ["MMFL_DETERMINISTIC"] = "1"` ở ô đầu notebook). Mỗi dòng kết quả ghi lại `"deterministic": true/false`.
+   - Kết quả đã công bố chạy với chế độ này **tắt**; trên cùng GPU T4 chạy lại vẫn trùng khớp. Bật lên có thể lệch vài phần trăm điểm so với bản công bố, nhưng hai người cùng bật trên cùng loại GPU sẽ ra **trùng từng chữ số**.
+   - Hai loại GPU khác nhau (T4 vs RTX 3060, hay GPU vs CPU) thì không cách nào bảo đảm trùng từng chữ số; lệch vài phần mười điểm, vẫn trong độ lệch chuẩn. Vì thế quy ước của nhóm: **tái lập chính thức = Kaggle GPU T4 x2**.
+
+Đưa embedding lên HuggingFace (chỉ người giữ `feats/` làm một lần, cần token HF quyền write trong biến `HF_TOKEN`):
+
+```bash
+python scripts/feats_manifest.py feats --write results/feats_food101.sha256
+python scripts/hf_feats.py upload feats --repo <tài-khoản>/mmfl-clip-feats --subdir food101
+```
+
 ## Sinh lại bảng, hình và bài
 
 ```bash

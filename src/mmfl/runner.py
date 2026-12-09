@@ -13,7 +13,7 @@ from mmfl.data.features import corrupt_text, load_features, synthetic_features
 from mmfl.data.splits import load_split, make_split, save_split, split_key
 from mmfl.fl.simulator import run
 from mmfl.utils.config import load_config
-from mmfl.utils.seed import set_seed
+from mmfl.utils.seed import deterministic_requested, set_seed
 
 
 def pick_device(device: str = "auto") -> str:
@@ -63,6 +63,7 @@ def run_one(config_path, overrides, train, test, device="cpu", splits_dir="data/
     res = run(cfg, split, train, test, cfg["method"]["name"], device=device, verbose=verbose)
     res["config_hash"] = config_hash(cfg)
     res["text_corrupt"] = frac
+    res["deterministic"] = deterministic_requested()
     res["overrides"] = overrides
     return res
 
