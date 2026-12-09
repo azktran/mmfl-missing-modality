@@ -81,10 +81,12 @@ Hai nguồn làm số lệch giữa các máy, và cách khử từng nguồn:
    - Kết quả đã công bố chạy với chế độ này **tắt**; trên cùng GPU T4 chạy lại vẫn trùng khớp. Bật lên có thể lệch vài phần trăm điểm so với bản công bố, nhưng hai người cùng bật trên cùng loại GPU sẽ ra **trùng từng chữ số**.
    - Hai loại GPU khác nhau (T4 vs RTX 3060, hay GPU vs CPU) thì không cách nào bảo đảm trùng từng chữ số; lệch vài phần mười điểm, vẫn trong độ lệch chuẩn. Vì thế quy ước của nhóm: **tái lập chính thức = Kaggle GPU T4 x2**.
 
+Mã băm của bộ embedding Food-101 đã dùng cho mọi kết quả trong bài nằm ở `results/feats_food101.sha256` (6 file `.npy`: 67.972 train + 22.716 test, 512 chiều, fp16).
+
 Đưa embedding lên HuggingFace (chỉ người giữ `feats/` làm một lần, cần token HF quyền write trong biến `HF_TOKEN`):
 
 ```bash
-python scripts/feats_manifest.py feats --write results/feats_food101.sha256
+python scripts/feats_manifest.py feats --check results/feats_food101.sha256   # phải KHỚP trước khi tải lên
 python scripts/hf_feats.py upload feats --repo <tài-khoản>/mmfl-clip-feats --subdir food101
 ```
 
