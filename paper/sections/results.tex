@@ -84,3 +84,36 @@ image-only score by 3.5 points at K0 and by 2.1 at K2: the gain shrinks with the
 Food-101, dropout without adapters is the best variant at K2 (66.2/55.7), and the adapters lower the full score
 (64.0 vs.\ 65.8 for zero-filling).
 \input{tables/mmimdb}
+
+\subsection{What makes naive extension forget? Text strength}\label{sec:res-strength}
+\textbf{On Food-101, the harm of naive extension grows with how informative the new modality is}
+(Fig.~\ref{fig:strength}). To test why Naive forgets image-only inputs at N3 on Food-101 but not on MM-IMDb, we weaken
+the text of Food-101: for a fraction $s$ of the samples (train and test), the text embedding is replaced by the text
+embedding of a random sample from another class. This keeps the distribution of text embeddings and only removes label
+information. We rerun N3 for $s \in \{0, 0.25, 0.5, 0.75, 0.9\}$ (48 runs, same hyper-parameters). Text-only FL falls from
+85.6\% at $s{=}0$ to 63.7\%, 42.1\%, 20.7\% and 7.6\%, while Image-only FL stays at 70.9\%.
+
+The image-only advantage of AD-extend over Naive falls with the strength of the text, from $2.8 \pm 0.5$ points at
+$s{=}0$ to $1.3 \pm 0.2$, $0.6 \pm 0.1$, and 0.0 at $s \geq 0.75$ (differences per seed, same partitions). Naive loses
+2.6 points of image-only accuracy after $T_0$ at $s{=}0$ and 0.4 at $s{=}0.25$; with weaker text it gains instead. AD-extend
+ends between 68.1\% and 68.9\% at every level and is also 0.3--0.6 points better on full inputs. The setting $s{=}0$
+reproduces the main N3 result exactly (65.3\% vs.\ 68.1\%). Note that the benefit is still clear at $s{=}0.25$, where the
+text is already weaker than the images, so ``stronger than the old modality'' is not a sharp threshold. Text strength is
+measured differently on MM-IMDb (micro-F1, multi-label), so the comparison across datasets is only qualitative.
+
+\textbf{Two simple mechanisms do not explain it.} We logged in every round (i) the share of the fusion weights that
+connect to the text embedding, and (ii) the cosine between the mean update of text-holding clients and of image-only
+clients on the shared layers. Neither separates Naive from AD-extend: at $s{=}0$ the text share ends at 0.40 for both
+(AD-extend even rises faster, Fig.~\ref{fig:txtshare}), and the updates of the two client groups agree (cosine
+0.53 for Naive, 0.57 for AD-extend) at every $s$. Forgetting is therefore not a matter of the fusion layer moving its
+weight to text, nor of the two groups pulling in opposite directions. A remaining explanation, consistent with
+Sec.~\ref{sec:res-natural}, is that at N3 only 20\% of the clients still produce image-only inputs, and modality dropout
+in AD-extend supplies the missing ones; we leave a direct test of this to future work.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/text_strength.pdf}
+  \caption{Food-101, N3: image-only accuracy of AD-extend minus Naive (per-seed difference, mean $\pm$ s.d.) against
+  how much stronger text is than images (Text-only FL $-$ Image-only FL). Labels give the fraction $s$ of replaced
+  text.}
+  \label{fig:strength}
+\end{figure}

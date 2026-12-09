@@ -9,19 +9,19 @@ condition that no client covers. Our results agree with the finding of~\citep{sh
 clearly beat zero-filling at 50\% missing, and explain it.
 
 \paragraph{When naive extension forgets image-only clients.}
-On Food-101 the text is very informative (Text-only FL reaches 84.2\%, Image-only FL 70.9\%). When 80\% of the clients
-start using text, the shared fusion layer leans on text, and nothing in Naive keeps it good on images alone; dropout
-in AD-extend does. On MM-IMDb the two modalities are about equally informative (image-only and text-only scores of
-about 55--56 micro-F1 at K2), and we see no forgetting. We therefore read the N3 result as a risk that grows with the
-strength of the new modality, not as a general law; testing this needs datasets where the strength of the modalities
-can be varied.
+The text-strength experiment (Sec.~\ref{sec:res-strength}) turns the Food-101/MM-IMDb difference into a trend: the
+more informative the new modality, the more image-only accuracy Naive loses when most clients adopt it, and the more
+AD-extend helps. On MM-IMDb, where image-only and text-only scores are close (about 55--56 micro-F1 at K2), we see no
+forgetting, in line with this trend. Our logged diagnostics rule out two simple explanations (weight moving to the text
+inputs, conflicting client updates); identifying the actual mechanism is open.
 
 \paragraph{Recommendations.} For adding a modality to a running federation, (i) do not re-train from scratch;
 (ii) initialise the new branch so that it does not change the model when added; (iii) keep modality dropout while the
 new modality spreads, since it protects clients that do not have it and costs at most a few rounds of recovery.
 
 \paragraph{Limitations.}
-(1)~MM-IMDb covers only four scenarios (K0, K2, N1, N3), so the missing-rate curve and N2 rest on Food-101 alone.
+(1)~MM-IMDb covers only four scenarios (K0, K2, N1, N3), so the missing-rate curve and N2 rest on Food-101 alone; the
+text-strength experiment uses one way of weakening text on one dataset.
 (2)~Federation is simulated with 10 clients that all participate in every round; partial participation and many
 small clients may change the picture. (3)~PmcmFL-style and Meta-Adapter are simplified re-implementations, not the
 original methods. (4)~The Gap of 22--25 points between clients with and without text stays almost the same for every
@@ -34,7 +34,7 @@ We studied multimodal FL in which a modality appears at some clients during trai
 roughly halves the image-only performance of the running model on both Food-101 and MM-IMDb, while an
 identity-initialised adapter with modality dropout (AD-extend) adds text without that drop and ends best or tied for
 best at every adoption rate we tested; on Food-101 it also prevents image-only clients from falling behind when most
-clients adopt text. Clients that miss a modality act as natural dropout, so the benefit of artificial dropout shrinks
+clients adopt text, a benefit that grows with how informative the new modality is. Clients that miss a modality act as natural dropout, so the benefit of artificial dropout shrinks
 as they become more common, and dropout rather than the adapter is the component that helps. Future work should cover
 partial participation, more arrival patterns and datasets, and methods that narrow the remaining gap between clients
 with and without a modality.

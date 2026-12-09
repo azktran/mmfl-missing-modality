@@ -35,3 +35,5 @@ results/*
 !results/figures/**
 !results/mmimdb/
 !results/mmimdb/**
+!results/text_strength/
+!results/text_strength/**

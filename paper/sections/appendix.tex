@@ -14,6 +14,14 @@
   \label{fig:mmimdb-n1}
 \end{figure}
 
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/txt_share.pdf}
+  \caption{Food-101, N3: share of the fusion weights on the text embedding per round, for full-strength text ($s{=}0$)
+  and weakened text ($s{=}0.9$), mean of 3 seeds.}
+  \label{fig:txtshare}
+\end{figure}
+
 \section{Hyper-parameter Selection}\label{app:tune}
 Table~\ref{tab:tune} lists the eight tuning runs per dataset, scored on the validation split of K2 (seed 0). The
 learning rate maximises the mean full score of FedAvg-0 and AD; $p$ maximises the mean of the full and image-only
@@ -48,6 +56,8 @@ Code and results: \url{https://github.com/azktran/mmfl-missing-modality}.
   \item \nolinkurl{notebooks/kaggle_full_pipeline.ipynb}: extracts the Food-101 embeddings, builds the client
   partitions, tunes on validation and runs all 122 runs.
   \item \nolinkurl{notebooks/kaggle_mmimdb.ipynb}: the same for the 44 MM-IMDb runs.
+  \item \nolinkurl{notebooks/kaggle_text_strength.ipynb}:\\ the 48 text-strength runs
+  (Sec.~\ref{sec:res-strength}), analysed by \nolinkurl{scripts/analyze_text_strength.py}.
   \item \nolinkurl{results/runs.jsonl} and \nolinkurl{results/mmimdb/runs.jsonl}: every run; the tables in this paper
   are generated from them by \nolinkurl{scripts/make_paper_tables.py} and \nolinkurl{scripts/make_mmimdb_table.py}.
 \end{itemize}

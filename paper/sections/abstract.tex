@@ -8,8 +8,9 @@ of the running model on both datasets (Food-101: 68.0\% $\rightarrow$ 33.0\%; MM
 micro-F1). Extending the model with an identity-initialised text adapter and modality dropout (AD-extend) causes no
 such drop and ends best or tied for best in every adoption rate we test. On Food-101, naively attaching a randomly
 initialised text branch also leaves image-only clients behind when 80\% of clients adopt text (65.3\% vs.\ 68.1\%), an
-effect we do not see on MM-IMDb. We further observe that clients that miss a modality act as \emph{natural modality
+effect we do not see on MM-IMDb; weakening the text of Food-101 step by step shrinks this effect to zero, so it grows
+with how informative the new modality is. We further observe that clients that miss a modality act as \emph{natural modality
 dropout}: the image-only gain of adapters with dropout over zero-filling shrinks as more clients miss text (Food-101: +4.5
 points with no missing clients, $-0.9$ at 50\%; MM-IMDb: +3.5 to +2.1), and ablations on both datasets show that
-dropout, not the adapter, is the useful component. Code, client partitions and all 166 runs are released.
+dropout, not the adapter, is the useful component. Code, client partitions and all 214 runs are released.
 \end{abstract}

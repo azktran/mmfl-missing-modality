@@ -28,7 +28,8 @@ Our contributions are:
   \item \textbf{Method and evidence.} An identity-initialised adapter with modality dropout (AD-extend) adds text
   without hurting the running model and ends best or tied for best at $q \in \{20, 50, 80\}\%$. Re-training roughly
   halves image-only performance at $T_0$ on both datasets. On Food-101, naive extension leaves image-only clients behind
-  at $q{=}80\%$ (65.3\% vs.\ 68.1\%); this effect does not appear on MM-IMDb.
+  at $q{=}80\%$ (65.3\% vs.\ 68.1\%); this effect does not appear on MM-IMDb, and a controlled experiment
+  that weakens the text shows it shrinks to zero as the new modality becomes less informative.
   \item \textbf{Observation.} Clients that miss a modality act as natural modality dropout: the image-only gain of
   adapters with dropout over zero-filling shrinks as more clients miss text (Food-101: from +4.5 to $-0.9$ points at
   50\% missing; MM-IMDb: from +3.5 to +2.1),
