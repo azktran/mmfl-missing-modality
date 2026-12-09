@@ -1,6 +1,6 @@
 % Growing Modalities in Federated Learning — khung bài (arXiv / OpenReview).
 % Biên dịch: latexmk main.tex (dùng XeLaTeX theo .latexmkrc). Overleaf: Menu → Compiler → XeLaTeX.
-% Bản đầy đủ (08/12/2026). Chỉ còn \todo ở tên tác giả.
+% Bản đầy đủ (09/12/2026), đã có tên tác giả.
 % Bảng: sinh tự động bằng scripts/make_paper_tables.py và scripts/make_mmimdb_table.py — KHÔNG sửa tay số liệu trong paper/tables/.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
@@ -22,7 +22,15 @@
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \title{Growing Modalities in Federated Learning:\\An Empirical Study on UPMC Food-101}
-\author{\todo{Tên 5 thành viên} \\ Foreign Trade University, Hanoi, Vietnam}
+\author{%
+  \begin{tabular}{l@{\quad}l}
+    Trần Minh Đức & 2519960012 \\
+    Nguyễn Vũ Trí Hùng & 2519960020 \\
+    Lê Hoàng Minh & 2519960031 \\
+    Trần Anh Sơn & 2519960046 \\
+    Nguyễn Đức Thắng & 2519960049
+  \end{tabular} \\[4pt]
+  Foreign Trade University, Hanoi, Vietnam}
 \date{}
 
 \begin{document}
