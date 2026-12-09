@@ -37,3 +37,4 @@ results/*
 !results/mmimdb/**
 !results/text_strength/
 !results/text_strength/**
+!results/feats_*.sha256
