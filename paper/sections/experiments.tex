@@ -33,7 +33,10 @@ modalities), \emph{image only} and \emph{text only}, by overriding the mask. Foo
 micro-F1. \emph{Gap} is the mean score of clients with all modalities minus the mean score of clients missing one,
 where each client's score weights the per-class test score by the client's own label distribution and uses the
 modalities the client actually has. Every number is the mean $\pm$ sample standard deviation over 3 seeds. Following
-our own rule, we call two methods tied when their means differ by less than about two standard deviations.
+our own rule, we call two methods tied when their means differ by less than about two standard deviations. Because
+methods with the same seed share the same client partition and test set, we also compare them seed by seed:
+Table~\ref{tab:paired} (Appendix~\ref{app:more}) lists the per-seed differences for the main comparisons, and we only
+call a difference a gain or a loss when it has the same sign in all three seeds.
 
 \paragraph{Runs.} Food-101: 122 runs (8 for tuning, 114 for the 12 scenarios); MM-IMDb: 44 runs (8 for tuning, 36 for
 K0, K2, N1 and N3); text strength (Sec.~\ref{sec:res-strength}): 48 runs. Everything ran on Kaggle with two T4 GPUs, about one minute per run. We ran the main Food-101

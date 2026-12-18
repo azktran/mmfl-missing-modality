@@ -5,8 +5,10 @@ modality during training and single-modality inference. Fed-PRIME~\citep{phung20
 ViLT and aligns prompts for different missing patterns across clients; it also uses UPMC Food-101.
 CreamFL~\citep{yu2023creamfl} and CAR-MFL~\citep{poudel2024carmfl} rely on a public multimodal dataset at the server
 for knowledge transfer or retrieval, and FedMultimodal~\citep{feng2023fedmultimodal} benchmarks fusion and missing
-modalities across tasks. In centralised training, missing-aware prompts~\citep{lee2023missingprompt} handle missing
-modalities with a frozen backbone. A public repository~\citep{shah2026fmm} combines frozen CLIP, adapters and modality
+modalities across tasks. In centralised training, \citet{ma2022robust} show on the same two datasets that multimodal
+Transformers are sensitive to missing modalities, that text dominates on both, and that the best fusion strategy
+depends on the dataset; missing-aware prompts~\citep{lee2023missingprompt} handle missing modalities with a frozen
+backbone. A public repository~\citep{shah2026fmm} combines frozen CLIP, adapters and modality
 dropout in FL and finds that dropout does not beat zero-filling. All of these keep the set of modalities of each client
 fixed during training; we study what happens when it grows, and we explain when dropout helps.
 
@@ -19,7 +21,11 @@ it does not change the model.
 \paragraph{Modalities that change over time.}
 Closest to our work, \citet{wagner2025brainfl} study a federation for brain MRI in which a \emph{new} client with a new
 modality joins after training; they initialise the new input channel from an existing one so that old clients stay
-stable. \citet{tun2024layerwise} discuss adding encoders for new modalities with frozen old encoders and modality
+stable. FedHKD~\citep{wang2024fedhkd} adapts a federated model to a sensing modality that did not take part in its
+initial training, by fine-tuning modality-specific parameters after that training; it does not measure the effect on
+clients without the new modality. MMO-FL~\citep{wang2025mmofl} studies online multimodal FL in which the missing
+modalities of a client change between rounds because sensors fail to collect data; modalities are lost and come back,
+but no new one appears. \citet{tun2024layerwise} discuss adding encoders for new modalities with frozen old encoders and modality
 dropout, but report no experiments on it. FedMChain~\citep{zhang2026fedmchain} trains modalities one after another
 in phases, a schedule chosen by design for all clients. Harmony~\citep{song2025harmony} studies modality-incremental
 learning in the centralised setting, and 3FM~\citep{tran2023threefm} meta-learns a federated model that adapts to new

@@ -43,6 +43,7 @@ must stay good on images alone while text-holding clients start using text. Imag
 before. We compare AD-extend with three alternatives:
 \textbf{Retrain} re-initialises the whole model at $T_0$ and trains it with all modalities now available;
 \textbf{Naive} keeps the model but uses a randomly initialised text adapter and no dropout;
-\textbf{Meta-Adapter}, a simplified version of 3FM~\citep{tran2023threefm}, trains the adapters with first-order
+\textbf{Meta-Adapter}, our own reduced re-implementation that borrows from 3FM~\citep{tran2023threefm} only the
+idea of meta-learning the adapters (not its full design), trains the adapters with first-order
 MAML~\citep{finn2017maml,nichol2018reptile} (one inner step, inner learning rate 0.01) so that they adapt quickly to a
 new modality.

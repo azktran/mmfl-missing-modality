@@ -1,0 +1,22 @@
+\begin{table}[h]
+\centering
+\small
+\caption{Per-seed differences for the main comparisons (points; accuracy on Food-101, micro-F1 on MM-IMDb). Both
+methods in a pair use the same seed and therefore the same client partition and test set.}
+\label{tab:paired}
+\begin{tabular}{llllrrrrl}
+\toprule
+Data & Scen. & Comparison & Metric & Seed 0 & Seed 1 & Seed 2 & Mean & Sign \\
+\midrule
+Food-101 & N3 & AD-extend $-$ Naive & Image only & +3.2 & +3.0 & +2.2 & +2.8 & all $+$ \\
+Food-101 & N3 & AD-extend $-$ Naive & Full & +0.3 & +0.2 & +0.3 & +0.3 & all $+$ \\
+Food-101 & N1 & AD-extend $-$ Naive & Image only & +1.2 & +0.9 & +0.9 & +1.0 & all $+$ \\
+Food-101 & N1 & AD-extend $-$ Naive & Full & +0.3 & +0.4 & +0.5 & +0.4 & all $+$ \\
+Food-101 & K0 & AD $-$ FedAvg-0 & Image only & +4.2 & +4.6 & +4.8 & +4.5 & all $+$ \\
+Food-101 & K2 & AD $-$ FedAvg-0 & Image only & -1.1 & -0.6 & -1.0 & -0.9 & all $-$ \\
+Food-101 & K2 & AD $-$ FedAvg-0 & Full & -1.1 & -0.8 & -0.9 & -0.9 & all $-$ \\
+MM-IMDb & N3 & AD-extend $-$ Naive & Image only & +0.0 & -0.3 & +0.4 & +0.0 & mixed \\
+MM-IMDb & N1 & AD-extend $-$ Naive & Full & +0.7 & +0.5 & +1.7 & +1.0 & all $+$ \\
+\bottomrule
+\end{tabular}
+\end{table}

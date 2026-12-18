@@ -11,8 +11,11 @@ clearly beat zero-filling at 50\% missing, and explain it.
 \paragraph{When naive extension forgets image-only clients.}
 The text-strength experiment (Sec.~\ref{sec:res-strength}) turns the Food-101/MM-IMDb difference into a trend: the
 more informative the new modality, the more image-only accuracy Naive loses when most clients adopt it, and the more
-AD-extend helps. On MM-IMDb, where image-only and text-only scores are close (about 55--56 micro-F1 at K2), we see no
-forgetting, in line with this trend. Our logged diagnostics rule out two simple explanations (weight moving to the text
+AD-extend helps. On MM-IMDb the lead of text over images is much smaller than on Food-101: FedAvg-0 scores 53.4 image-only and
+56.1 text-only micro-F1 at K2 (Food-101: 69.3 and 82.8\%), and 50.7 and 58.9 at K0 (Food-101: 62.9 and 83.6\%).
+Text still leads on MM-IMDb, as~\citet{ma2022robust} also report, so MM-IMDb is a point with weaker text on this
+trend rather than a case of equally strong modalities, and we see no forgetting there. We have no image-only and
+text-only FL runs on MM-IMDb and the metrics differ, so this cross-dataset comparison is qualitative. Our logged diagnostics rule out two simple explanations (weight moving to the text
 inputs, conflicting client updates); identifying the actual mechanism is open.
 
 \paragraph{Recommendations.} For adding a modality to a running federation, (i) do not re-train from scratch;
@@ -28,6 +31,12 @@ original methods. (4)~The Gap of 22--25 points between clients with and without 
 method; we did not find a way to narrow it. (5)~We only add text after images, with a single $T_0$; the reverse
 order and several arrival times remain open. (6)~We use frozen CLIP embeddings; fine-tuning the encoders may behave
 differently.
+(7)~Tuning was not equal across methods. The learning rate was chosen on validation for FedAvg-0 and AD together and
+then used for every method; $p$ was tuned for AD only, at learning rate $10^{-3}$, and then used at $3{\cdot}10^{-3}$;
+FedProx ($\mu{=}0.01$), the prototype baseline and Meta-Adapter (inner learning rate 0.01) kept fixed settings.
+Baselines with method-specific settings may therefore be slightly under-tuned.
+(8)~Meta-Adapter only borrows the idea of meta-learning the adapters from 3FM~\citep{tran2023threefm}; it is our own
+reduced re-implementation in a different setting, so its results say nothing about the performance of 3FM itself.
 
 \section{Conclusion}\label{sec:conclusion}
 We studied multimodal FL in which a modality appears at some clients during training. Re-training from scratch
