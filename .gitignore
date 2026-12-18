@@ -38,3 +38,4 @@ results/*
 !results/text_strength/
 !results/text_strength/**
 !results/feats_*.sha256
+!results/text_leak/
