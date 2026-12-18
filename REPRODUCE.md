@@ -8,6 +8,18 @@ Có ba đợt chạy, ra đúng 214 lần chạy trong bài. Mỗi đợt có m�
 | 2 · MM-IMDb (lặp lại) | `notebooks/kaggle_mmimdb.ipynb` | 44 | `eduardschipatecua/mmimdb` | `results/mmimdb/runs.jsonl` | khoảng 1–1,5 giờ |
 | 3 · Độ mạnh của chữ | `notebooks/kaggle_text_strength.ipynb` | 48 | UPMC-Food101 (Gianmarco) | `results/text_strength/runs.jsonl` | trích embedding 30–60 phút + khoảng 1 giờ |
 
+**Bổ sung 18/12 (chưa có trong bài, nhóm chạy rồi mới quyết định đưa vào):**
+
+| Thí nghiệm | Notebook | Số lần chạy | Dataset cần gắn | Kết quả | Thời gian |
+|---|---|---|---|---|---|
+| A · MM-IMDb chỉ ảnh / chỉ chữ (đo độ mạnh của chữ cùng cách với Food-101) | `notebooks/kaggle_mmimdb_unimodal.ipynb` | 6 | `eduardschipatecua/mmimdb` (+ embedding cũ nếu có) | `results/mmimdb/runs_unimodal.jsonl` | 15–30 phút nếu có embedding |
+| B · Xoá tên món khỏi chữ Food-101 | `notebooks/kaggle_text_leak.ipynb` | 15 | embedding Food-101 cũ (hoặc bộ ảnh) | `results/text_leak/runs.jsonl` | khoảng 1 giờ |
+
+Đọc kết quả: `python scripts/analyze_extra.py unimod results/mmimdb/runs_unimodal.jsonl` và
+`python scripts/analyze_extra.py leak results/text_leak/runs.jsonl`. Phần đo rò nhãn không cần GPU:
+`python scripts/fetch_upmc_metadata.py --out data/upmc_meta && python scripts/check_label_leak.py --meta data/upmc_meta`
+(kết quả 18/12 lưu ở `results/label_leak.json`).
+
 ## Cách A · Chạy trên Kaggle (khuyên dùng, không cần GPU riêng)
 
 1. Đăng nhập Kaggle, xác minh số điện thoại (bắt buộc để bật GPU và Internet).

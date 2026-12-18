@@ -1,0 +1,16 @@
+priority,rq,scenario,method,seed,est_cpu_minutes,overrides,cmd,status
+P0,leak,K2,uni_text,0,2.6,,,todo
+P0,leak,K2,uni_text,1,2.6,,,todo
+P0,leak,K2,uni_text,2,2.6,,,todo
+P0,leak,K2,uni_image,0,2.6,,,todo
+P0,leak,K2,uni_image,1,2.6,,,todo
+P0,leak,K2,uni_image,2,2.6,,,todo
+P0,leak,K2,fedavg,0,2.6,,,todo
+P0,leak,K2,fedavg,1,2.6,,,todo
+P0,leak,K2,fedavg,2,2.6,,,todo
+P0,leak,N3,naive,0,2.6,,,todo
+P0,leak,N3,naive,1,2.6,,,todo
+P0,leak,N3,naive,2,2.6,,,todo
+P0,leak,N3,ad_extend,0,2.6,,,todo
+P0,leak,N3,ad_extend,1,2.6,,,todo
+P0,leak,N3,ad_extend,2,2.6,,,todo

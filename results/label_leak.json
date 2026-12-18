@@ -1,0 +1,44 @@
+{
+ "train": {
+  "n": 67972,
+  "exact": 76.2,
+  "loose": 72.0,
+  "string_match_accuracy": 75.1,
+  "any_class_name": 77.2,
+  "lowest_classes": {
+   "lobster_roll_sandwich": 0.3,
+   "hot_dog": 7.4,
+   "beef_tartare": 23.8,
+   "beef_carpaccio": 31.2,
+   "pulled_pork_sandwich": 34.8
+  },
+  "highest_classes": {
+   "pancakes": 96.3,
+   "ice_cream": 95.1,
+   "pork_chop": 93.2,
+   "bread_pudding": 92.9,
+   "steak": 92.4
+  }
+ },
+ "test": {
+  "n": 22716,
+  "exact": 76.3,
+  "loose": 72.2,
+  "string_match_accuracy": 75.2,
+  "any_class_name": 77.2,
+  "lowest_classes": {
+   "lobster_roll_sandwich": 0.0,
+   "hot_dog": 10.7,
+   "beef_tartare": 25.8,
+   "pulled_pork_sandwich": 29.0,
+   "beef_carpaccio": 30.2
+  },
+  "highest_classes": {
+   "pancakes": 95.7,
+   "ice_cream": 95.3,
+   "bread_pudding": 95.1,
+   "pork_chop": 94.3,
+   "hummus": 94.0
+  }
+ }
+}
