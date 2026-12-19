@@ -27,6 +27,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs")
     ap.add_argument("--outdir", default="results/text_strength")
+    ap.add_argument("--extra", nargs=4, action="append", default=[], metavar=("X", "Y", "ERR", "LABEL"),
+                    help="thêm một điểm đo từ thí nghiệm khác, vd chữ đã xoá tên món: --extra -39.3 0.59 0.22 'names removed'")
     a = ap.parse_args()
     runs = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
     if any(r.get("synthetic") for r in runs):
@@ -97,6 +99,10 @@ def main():
     ax.errorbar(x, y, yerr=e, color="#f47230", marker="s", lw=2, ms=6, capsize=3)
     for r, xi, yi in zip(rows, x, y):
         ax.annotate(f"s={r['s']:g}", (xi, yi), xytext=(4, 6), textcoords="offset points", fontsize=8, color="#333333")
+    for ex in a.extra:
+        xe, ye, ee = map(float, ex[:3])
+        ax.errorbar([xe], [ye], yerr=[ee], color="#1f6f8b", marker="D", ms=7, capsize=3, lw=0, elinewidth=1.5)
+        ax.annotate(ex[3], (xe, ye), xytext=(-48, 16), textcoords="offset points", fontsize=8, color="#1f6f8b")
     ax.set_title("Benefit of AD-extend over Naive at N3", color="#333333", fontsize=11, loc="left")
     ax.set_xlabel("Text advantage: Text-only FL − Image-only FL (points)", color="#333333")
     ax.set_ylabel("Image-only acc., AD-extend − Naive", color="#333333")

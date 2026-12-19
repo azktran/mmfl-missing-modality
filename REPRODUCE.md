@@ -1,6 +1,6 @@
 # Tái lập toàn bộ thí nghiệm
 
-Có ba đợt chạy, ra đúng 214 lần chạy trong bài. Mỗi đợt có một notebook Kaggle riêng; cũng có thể chạy tay trên máy có GPU.
+Có ba đợt chạy chính (214 lần) và hai thí nghiệm bổ sung ngày 18/12 (21 lần), tổng 235 lần chạy trong bài. Mỗi đợt có một notebook Kaggle riêng; cũng có thể chạy tay trên máy có GPU.
 
 | Đợt | Notebook | Số lần chạy | Dataset cần gắn | Kết quả | Thời gian (Kaggle 2×T4) |
 |---|---|---|---|---|---|
@@ -8,7 +8,7 @@ Có ba đợt chạy, ra đúng 214 lần chạy trong bài. Mỗi đợt có m�
 | 2 · MM-IMDb (lặp lại) | `notebooks/kaggle_mmimdb.ipynb` | 44 | `eduardschipatecua/mmimdb` | `results/mmimdb/runs.jsonl` | khoảng 1–1,5 giờ |
 | 3 · Độ mạnh của chữ | `notebooks/kaggle_text_strength.ipynb` | 48 | UPMC-Food101 (Gianmarco) | `results/text_strength/runs.jsonl` | trích embedding 30–60 phút + khoảng 1 giờ |
 
-**Bổ sung 18/12 (chưa có trong bài, nhóm chạy rồi mới quyết định đưa vào):**
+**Bổ sung 18/12 (đã chạy ngày 18/12 và đưa vào bài, mục 6.6 và Bảng 6; số liệu ở `results/text_leak/summary.md` và `results/mmimdb/unimodal_summary.md`):**
 
 | Thí nghiệm | Notebook | Số lần chạy | Dataset cần gắn | Kết quả | Thời gian |
 |---|---|---|---|---|---|

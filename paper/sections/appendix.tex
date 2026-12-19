@@ -59,6 +59,13 @@ Code and results: \url{https://github.com/azktran/mmfl-missing-modality}.
   \item \nolinkurl{notebooks/kaggle_mmimdb.ipynb}: the same for the 44 MM-IMDb runs.
   \item \nolinkurl{notebooks/kaggle_text_strength.ipynb}:\\ the 48 text-strength runs
   (Sec.~\ref{sec:res-strength}), analysed by \nolinkurl{scripts/analyze_text_strength.py}.
+  \item \nolinkurl{scripts/check_label_leak.py}: measures how often a Food-101 text contains its class name and how
+  well matching class names alone predicts the label (no GPU needed; output in \nolinkurl{results/label_leak.json}).
+  \item \nolinkurl{notebooks/kaggle_text_leak.ipynb}: removes every class name from the text
+  (\nolinkurl{scripts/mask_class_names.py}; all 101 names with simple plural, singular and joined-word variants, matched
+  case-insensitively at word boundaries), re-encodes only the text (\nolinkurl{scripts/encode_text_only.py}) and runs
+  the 15 runs of Table~\ref{tab:leak}; \nolinkurl{notebooks/kaggle_mmimdb_unimodal.ipynb} runs the 6 image-only and
+  text-only FL runs on MM-IMDb. Both are summarised by \nolinkurl{scripts/analyze_extra.py}.
   \item \nolinkurl{results/runs.jsonl} and \nolinkurl{results/mmimdb/runs.jsonl}: every run; the tables in this paper
   are generated from them by \nolinkurl{scripts/make_paper_tables.py} and \nolinkurl{scripts/make_mmimdb_table.py}.
 \end{itemize}

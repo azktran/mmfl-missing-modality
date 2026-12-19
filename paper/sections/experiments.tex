@@ -1,6 +1,7 @@
 \section{Experimental Setup}\label{sec:exp}
 \paragraph{Data.} UPMC Food-101~\citep{wang2015upmc} has image--text pairs (web images and the text of the page they
-come from) for 101 dishes. Following~\citep{lee2023missingprompt}, we merge validation into training and drop samples
+come from) for 101 dishes. The text is usually a page title and often names the dish (e.g.\ ``Mom's Maple-Apple Pie Recipe'');
+we measure this label leakage in Sec.~\ref{sec:res-strength}. Following~\citep{lee2023missingprompt}, we merge validation into training and drop samples
 without text, which leaves 67{,}972 training and 22{,}716 test pairs (591--713 training samples per class). For the
 replication we use MM-IMDb~\citep{arevalo2017gmu}: movie posters and the first plot paragraph, labelled with any of 23
 genres (multi-label). We use its standard split with the development set merged into training and drop movies without
@@ -39,5 +40,6 @@ Table~\ref{tab:paired} (Appendix~\ref{app:more}) lists the per-seed differences 
 call a difference a gain or a loss when it has the same sign in all three seeds.
 
 \paragraph{Runs.} Food-101: 122 runs (8 for tuning, 114 for the 12 scenarios); MM-IMDb: 44 runs (8 for tuning, 36 for
-K0, K2, N1 and N3); text strength (Sec.~\ref{sec:res-strength}): 48 runs. Everything ran on Kaggle with two T4 GPUs, about one minute per run. We ran the main Food-101
+K0, K2, N1 and N3); text strength (Sec.~\ref{sec:res-strength}): 48 runs; class names removed from the Food-101 text: 15 runs; image-only
+and text-only FL on MM-IMDb: 6 runs (235 in total). Everything ran on Kaggle with two T4 GPUs, about one minute per run. We ran the main Food-101
 experiments twice and obtained identical numbers.

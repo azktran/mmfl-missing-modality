@@ -85,7 +85,7 @@ Food-101, dropout without adapters is the best variant at K2 (66.2/55.7), and th
 (64.0 vs.\ 65.8 for zero-filling).
 \input{tables/mmimdb}
 
-\subsection{What makes naive extension forget? Text strength}\label{sec:res-strength}
+\subsection{What makes naive extension forget? Text strength and label leakage}\label{sec:res-strength}
 \textbf{On Food-101, the harm of naive extension grows with how informative the new modality is}
 (Fig.~\ref{fig:strength}). To test why Naive forgets image-only inputs at N3 on Food-101 but not on MM-IMDb, we weaken
 the text of Food-101: for a fraction $s$ of the samples (train and test), the text embedding is replaced by the text
@@ -101,6 +101,40 @@ reproduces the main N3 result exactly (65.3\% vs.\ 68.1\%). Note that the benefi
 text is already weaker than the images, so ``stronger than the old modality'' is not a sharp threshold. Text strength is
 measured differently on MM-IMDb (micro-F1, multi-label), so the comparison across datasets is only qualitative.
 
+\textbf{Much of the text's strength on Food-101 is the label itself} (Table~\ref{tab:leak}). The text of a sample is
+mostly the title of the web page that holds the image. Matching class names (with simple plural and spacing variants)
+finds the sample's own dish name in 76.3\% of the test texts, and predicting the longest class name that appears gives
+75.2\% test accuracy without any learning, against 84.2\% for text-only FL. We therefore remove every class name from
+every text (afterwards 0.2\% of the texts still match), re-encode only the text with the same CLIP model, and rerun K2
+and N3 with unchanged images, partitions and hyper-parameters (15 runs). Text-only FL falls to 31.6\%, now far below
+image-only FL (70.9\%). At N3, Naive no longer leaves image-only clients behind (68.3\% instead of 65.3\%), and the
+advantage of AD-extend shrinks from 2.8 to 0.6 points, still positive in all three seeds. This natural weakening lands
+on the same trend as the replacement experiment (Fig.~\ref{fig:strength}, diamond): what drives the forgetting is how
+much label information the new modality carries, and on Food-101 much of it is the dish name. On MM-IMDb, measured the
+same way, text leads images only slightly (text-only FL 58.1 vs.\ image-only FL 56.2 micro-F1 at K2), in line with
+the absence of forgetting there.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Food-101 with the original text and with every class name removed from the text (mean of 3 seeds; per-seed
+values in \texttt{results/text\_leak/summary.md}). Images, partitions and hyper-parameters are unchanged.}
+\label{tab:leak}
+\begin{tabular}{lllrr}
+\toprule
+Scenario & Method & Test input & Original text & Names removed \\
+\midrule
+K2 & Text-only FL & text & 84.2 & 31.6 \\
+K2 & Image-only FL & image & 70.9 & 70.9 \\
+K2 & FedAvg-0 & full / image / text & 92.2 / 69.3 / 82.8 & 76.1 / 70.2 / 20.7 \\
+N3 & Naive & full / image & 92.3 / 65.3 & 75.1 / 68.3 \\
+N3 & AD-extend & full / image & 92.6 / 68.1 & 75.8 / 68.9 \\
+\midrule
+\multicolumn{3}{l}{N3, AD-extend $-$ Naive on image-only inputs (per seed)} & +3.2 / +3.0 / +2.3 & +0.8 / +0.4 / +0.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \textbf{Two simple mechanisms do not explain it.} We logged in every round (i) the share of the fusion weights that
 connect to the text embedding, and (ii) the cosine between the mean update of text-holding clients and of image-only
 clients on the shared layers. Neither separates Naive from AD-extend: at $s{=}0$ the text share ends at 0.40 for both
@@ -114,6 +148,6 @@ in AD-extend supplies the missing ones; we leave a direct test of this to future
   \includegraphics[width=0.6\linewidth]{figures/text_strength.pdf}
   \caption{Food-101, N3: image-only accuracy of AD-extend minus Naive (per-seed difference, mean $\pm$ s.d.) against
   how much stronger text is than images (Text-only FL $-$ Image-only FL). Labels give the fraction $s$ of replaced
-  text.}
+  text; the diamond is the separate run in which all class names were removed from the text (Table~\ref{tab:leak}).}
   \label{fig:strength}
 \end{figure}

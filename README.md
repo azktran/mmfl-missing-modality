@@ -34,7 +34,7 @@ pytest                      # 52 test, khoảng 20 giây trên CPU
 
 ## Tái lập toàn bộ kết quả
 
-Hướng dẫn đầy đủ cho cả 3 đợt (214 lần chạy), kể cả cách kiểm tra số có khớp bài không: **[REPRODUCE.md](REPRODUCE.md)**.
+Hướng dẫn đầy đủ cho 3 đợt chính (214 lần chạy) và 2 thí nghiệm bổ sung ngày 18/12 (21 lần chạy, tổng 235), kể cả cách kiểm tra số có khớp bài không: **[REPRODUCE.md](REPRODUCE.md)**.
 
 Cách nhanh nhất: mở `notebooks/kaggle_full_pipeline.ipynb` trên Kaggle (GPU + Internet + thêm dataset UPMC Food-101), Run All.
 Chạy tay từng bước:

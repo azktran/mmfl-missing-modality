@@ -13,9 +13,11 @@ The text-strength experiment (Sec.~\ref{sec:res-strength}) turns the Food-101/MM
 more informative the new modality, the more image-only accuracy Naive loses when most clients adopt it, and the more
 AD-extend helps. On MM-IMDb the lead of text over images is much smaller than on Food-101: FedAvg-0 scores 53.4 image-only and
 56.1 text-only micro-F1 at K2 (Food-101: 69.3 and 82.8\%), and 50.7 and 58.9 at K0 (Food-101: 62.9 and 83.6\%).
-Text still leads on MM-IMDb, as~\citet{ma2022robust} also report, so MM-IMDb is a point with weaker text on this
-trend rather than a case of equally strong modalities, and we see no forgetting there. We have no image-only and
-text-only FL runs on MM-IMDb and the metrics differ, so this cross-dataset comparison is qualitative. Our logged diagnostics rule out two simple explanations (weight moving to the text
+Text still leads on MM-IMDb, as~\citet{ma2022robust} also report, but only slightly when each modality is trained
+alone (text-only FL 58.1 vs.\ image-only FL 56.2 micro-F1), so MM-IMDb is a point with weak text on this trend and we
+see no forgetting there; the metrics differ, so this cross-dataset comparison is qualitative. Removing the class names
+from the Food-101 text (Sec.~\ref{sec:res-strength}) shows that what matters is the label information in the new
+modality, and that on Food-101 much of it is the dish name written in the text. Our logged diagnostics rule out two simple explanations (weight moving to the text
 inputs, conflicting client updates); identifying the actual mechanism is open.
 
 \paragraph{Recommendations.} For adding a modality to a running federation, (i) do not re-train from scratch;
@@ -24,7 +26,7 @@ new modality spreads, since it protects clients that do not have it and costs at
 
 \paragraph{Limitations.}
 (1)~MM-IMDb covers only four scenarios (K0, K2, N1, N3), so the missing-rate curve and N2 rest on Food-101 alone; the
-text-strength experiment uses one way of weakening text on one dataset.
+two ways of weakening text are both applied to Food-101 only.
 (2)~Federation is simulated with 10 clients that all participate in every round; partial participation and many
 small clients may change the picture. (3)~PmcmFL-style and Meta-Adapter are simplified re-implementations, not the
 original methods. (4)~The Gap of 22--25 points between clients with and without text stays almost the same for every
@@ -37,13 +39,18 @@ FedProx ($\mu{=}0.01$), the prototype baseline and Meta-Adapter (inner learning 
 Baselines with method-specific settings may therefore be slightly under-tuned.
 (8)~Meta-Adapter only borrows the idea of meta-learning the adapters from 3FM~\citep{tran2023threefm}; it is our own
 reduced re-implementation in a different setting, so its results say nothing about the performance of 3FM itself.
+(9)~The Food-101 text leaks its labels (Sec.~\ref{sec:res-strength}), so every Food-101 number that uses text,
+including full-modality accuracy and the Gap, is higher than it would be with text that does not name the dish. The
+ranking of the methods and the harm of re-training do not depend on this, but the size of the Naive effect does.
 
 \section{Conclusion}\label{sec:conclusion}
 We studied multimodal FL in which a modality appears at some clients during training. Re-training from scratch
 roughly halves the image-only performance of the running model on both Food-101 and MM-IMDb, while an
 identity-initialised adapter with modality dropout (AD-extend) adds text without that drop and ends best or tied for
 best at every adoption rate we tested; on Food-101 it also prevents image-only clients from falling behind when most
-clients adopt text, a benefit that grows with how informative the new modality is. Clients that miss a modality act as natural dropout, so the benefit of artificial dropout shrinks
+clients adopt text, a benefit that grows with how much label information the new modality carries. On Food-101 much
+of that information is the dish name written in the text: 76\% of the texts contain it, and removing the names cuts
+the benefit from 2.8 to 0.6 points, a caveat for any study that compares modalities on this benchmark. Clients that miss a modality act as natural dropout, so the benefit of artificial dropout shrinks
 as they become more common, and dropout rather than the adapter is the component that helps. Future work should cover
 partial participation, more arrival patterns and datasets, and methods that narrow the remaining gap between clients
 with and without a modality.
