@@ -1,6 +1,6 @@
 # paper/ — bản thảo LaTeX
 
-Tên bài: **Growing Modalities in Federated Learning: An Empirical Study on UPMC Food-101** (chốt 08/12/2026).
+Tên bài: **Adding a Modality Mid-Training in Federated Learning: Who Gets Left Behind?** (đổi 19/12/2026; tên cũ: Growing Modalities in Federated Learning: An Empirical Study on UPMC Food-101).
 
 | Thư mục / file | Nội dung | Ai sửa |
 |---|---|---|

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
-title: "Robust Multimodal Federated Learning with Missing Modalities"
+title: "Adding a Modality Mid-Training in Federated Learning: Who Gets Left Behind?"
 authors:
   - name: "Team (to be updated)"
 version: 0.1.0
