@@ -38,7 +38,8 @@ git clone https://github.com/azktran/mmfl-missing-modality
 cd mmfl-missing-modality
 python -m venv .venv && source .venv/bin/activate      # Python ≥ 3.10
 pip install -r requirements.txt && pip install -e .
-pytest -q                                               # phải ra "52 passed"
+pip install pytest                                      # gói test nằm ở requirements-dev.txt, không có trong requirements.txt
+python -m pytest -q                                     # mọi test phải qua (19/12/2026: "53 passed")
 ```
 
 Tải ảnh Food-101 từ Kaggle (dataset UPMC-Food101 của Gianmarco), giải nén sao cho có `images/train/<lớp>/*.jpg` và `images/test/<lớp>/*.jpg`.

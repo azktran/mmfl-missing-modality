@@ -56,11 +56,14 @@ Một lần chạy lẻ:
 python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter seed=0 -v
 ```
 
-Thử code khi chưa có embedding thật (embedding GIẢ trên nhãn thật, không phải kết quả):
+Thử code khi chưa có embedding thật (embedding GIẢ trên nhãn thật, không phải kết quả). Cần nhãn thật trước, và phải
+ghi ra **thư mục mới**: `results/synthetic/runs.jsonl` đã có sẵn trong repo, nếu ghi vào đó thì `run_plan.py` coi cả
+122 cấu hình là đã xong và không chạy gì (nó tự bỏ qua các lần chạy đã có để chạy tiếp được khi bị ngắt).
 
 ```bash
-python scripts/run_plan.py --synthetic --subsample 0.3 --splits results/synthetic/splits --set fl.rounds=8 --n_t0 4 \
-    --out results/synthetic/runs.jsonl
+python scripts/fetch_upmc_metadata.py --out data/upmc_meta
+python scripts/run_plan.py --synthetic --subsample 0.3 --splits /tmp/thu/splits --set fl.rounds=8 --n_t0 4 \
+    --out /tmp/thu/runs.jsonl
 ```
 
 | Bảng/hình trong bài | Lệnh sinh ra |
