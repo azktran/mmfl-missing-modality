@@ -44,7 +44,7 @@ def main():
         row = {"s": s, "text_only_fl": txt, "image_only_fl": img_fl, "advantage": txt[0] - img_fl[0]}
         per_seed = {}
         for m in ("naive", "ad_extend"):
-            rs = sorted(g[("%s" % m, s)], key=lambda r: r["seed"])
+            rs = sorted(g[(m, s)], key=lambda r: r["seed"])
             row[f"{m}_full"] = ms([r["final"]["full"]["acc"] for r in rs])
             row[f"{m}_img"] = ms([r["final"]["image_only"]["acc"] for r in rs])
             t0 = rs[0]["t0"]

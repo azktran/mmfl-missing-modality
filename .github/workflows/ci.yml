@@ -11,6 +11,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install numpy pyyaml pytest ruff
+          cache: pip
+      # Bản torch chỉ CPU (nhỏ, cài nhanh); test chạy trên embedding giả, không cần GPU hay dữ liệu thật
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e . pytest ruff
       - run: ruff check .
       - run: pytest -q

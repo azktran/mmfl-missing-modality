@@ -3,8 +3,17 @@ import math
 import torch
 
 from mmfl.eval.metrics import (
-    bytes_to_threshold, classification_scores, comm_bytes_per_round, drop, evaluate,
-    evaluate_all, fmt, gap, mean_std, retention, rounds_to_threshold,
+    bytes_to_threshold,
+    classification_scores,
+    comm_bytes_per_round,
+    drop,
+    evaluate,
+    evaluate_all,
+    fmt,
+    gap,
+    mean_std,
+    retention,
+    rounds_to_threshold,
 )
 
 

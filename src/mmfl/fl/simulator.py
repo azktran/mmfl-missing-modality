@@ -340,7 +340,8 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
     per_client = []
     if spec.aggregate == "none":
         finals = [eval_scenarios(m, test, spec.force_modality) for m in local_models]
-        final = {sc: {k: float(np.mean([f[0][sc][k] for f in finals])) for k in ("acc", "macro_f1")} for sc in SCENARIOS}
+        final = {sc: {k: float(np.mean([f[0][sc][k] for f in finals])) for k in ("acc", "macro_f1")}
+                 for sc in SCENARIOS}
     else:
         res, per_class = eval_scenarios(model, test, spec.force_modality)
         final = res

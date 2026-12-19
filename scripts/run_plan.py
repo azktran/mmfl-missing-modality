@@ -10,8 +10,9 @@ import argparse
 import csv
 import time
 
-from mmfl.runner import append_jsonl, load_data, pick_device, read_jsonl, run_one
 from run_experiment import parse_sets
+
+from mmfl.runner import append_jsonl, load_data, pick_device, read_jsonl, run_one
 
 
 def main():

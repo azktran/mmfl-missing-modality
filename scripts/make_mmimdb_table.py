@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_paper_tables import NAME, cell, ms  # noqa: E402
+from make_paper_tables import NAME, cell  # noqa: E402
 
 from mmfl.eval.metrics import rounds_to_threshold  # noqa: E402
 

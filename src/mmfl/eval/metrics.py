@@ -14,7 +14,7 @@ Kịch bản test (luôn chấm trên CÙNG một tập test):
 from __future__ import annotations
 
 import math
-from typing import Iterable, Sequence
+from collections.abc import Iterable, Sequence
 
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score

@@ -9,8 +9,6 @@ import collections
 import json
 from pathlib import Path
 
-import numpy as np
-
 from mmfl.eval.metrics import drop, fmt, retention, rounds_to_threshold
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "results" / "main_table_template.tex"

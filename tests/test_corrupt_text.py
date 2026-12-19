@@ -33,6 +33,7 @@ def test_deterministic():
 
 def test_diagnostics_in_history():
     import yaml
+
     from mmfl.data.splits import make_split
     from mmfl.fl.simulator import run
 
@@ -52,6 +53,7 @@ def test_diagnostics_in_history():
 
 def test_deterministic_mode_repeats_exactly(monkeypatch):
     import yaml
+
     from mmfl.data.splits import make_split
     from mmfl.fl.simulator import run
     from mmfl.utils.seed import set_seed

@@ -35,7 +35,8 @@ def test_fedavg_is_weighted_mean_and_modality_aware_skips_untrained():
     spec = get_method("adapter")
     aggregate(g, [a.state_dict(), b.state_dict()], [1, 3], [(True, True), (True, False)], spec)
     w = g.state_dict()
-    assert torch.allclose(w["fusion.0.weight"], 0.25 * a.state_dict()["fusion.0.weight"] + 0.75 * b.state_dict()["fusion.0.weight"])
+    want = 0.25 * a.state_dict()["fusion.0.weight"] + 0.75 * b.state_dict()["fusion.0.weight"]
+    assert torch.allclose(w["fusion.0.weight"], want)
     assert torch.allclose(w["txt_adapter.down.weight"], a.state_dict()["txt_adapter.down.weight"])  # chỉ client có chữ
     assert upload_params(a, (True, False), spec) < upload_params(a, (True, True), spec)
 
