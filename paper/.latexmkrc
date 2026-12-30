@@ -1,2 +1,2 @@
-$pdf_mode = 5;
+$pdf_mode = 1;
 $bibtex_use = 2;

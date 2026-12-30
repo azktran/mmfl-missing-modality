@@ -1,0 +1,17 @@
+\subsubsection*{AI use statement}
+We used generative AI tools (a large language model assistant) to write most of the code, to help search and summarise
+related work, to help design and analyse experiments, to draw figures, and to draft and edit the text of this paper. The authors
+chose the research question, decided which experiments to run and which claims to make, and reviewed the output. We did not use
+generative AI to create or alter data: every number in this paper comes from logged runs. Two authors
+checked AI-assisted work independently. One tested the implementation against Section~\ref{sec:method} with inputs whose
+correct result is known, and confirmed that deliberately broken code fails these tests. Another reran all 44 MM-IMDb runs of the main replication and all 48
+text-strength runs on a separate account and obtained the same results. We take responsibility for the final content of this work.
+
+\subsubsection*{Ethics statement}
+We use two public research datasets and collect no new data. The federation is simulated, so no private client data is
+involved. Our released artifacts contain client partitions and logs, and no original images or texts.
+
+\subsubsection*{Reproducibility statement}
+Section~\ref{sec:exp} gives the data processing, federation settings and hyper-parameters, and Appendix~\ref{app:tune} the
+tuning runs. Appendix~\ref{app:repro} maps each table and figure to the notebook or script that produces it. We release
+the code, the client partitions and the run logs.

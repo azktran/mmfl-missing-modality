@@ -92,7 +92,9 @@ def main():
     ap.add_argument("--lang", default="vi", choices=["vi", "en"])
     ap.add_argument("--metric", default="accuracy", help="tên chỉ số trên trục (en), vd. micro-F1")
     ap.add_argument("--only", default=None, help="chỉ vẽ các hình này, cách nhau bằng dấu phẩy")
+    ap.add_argument("--compact", action="store_true", help="khổ nhỏ, chữ to, không tiêu đề: dùng cho bài báo")
     a = ap.parse_args()
+    small = (3.7, 2.5) if a.compact else (5.2, 3.4)
     LANG.update(lang=a.lang, metric=a.metric)
     runs = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
     # bỏ các lần chỉnh siêu tham số (chấm trên validation, cấu hình khác) — giống make_table.py
@@ -107,7 +109,7 @@ def main():
 
     # 1) RQ1: accuracy khi thiếu chữ theo tỉ lệ client thiếu
     rates = {"K0": 0, "K1": 30, "K2": 50, "K3": 70}
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    fig, ax = plt.subplots(figsize=small)
     labels = []
     for m in ("fedavg", "adapter", "meta_adapter"):
         pts = [(rates[k], *ms([r["final"]["image_only"]["acc"] for r in g[(k, m)]])) for k in rates if g[(k, m)]]
@@ -119,7 +121,9 @@ def main():
     end_labels(ax, labels)
     style(ax, tr("Accuracy khi chỉ có ảnh"), tr("% client thiếu chữ"), tr("Accuracy ảnh-only (%)"))
     ax.set_xticks(list(rates.values()))
-    ax.set_xlim(-5, 90)
+    ax.set_xlim(-5, 98 if a.compact else 90)
+    if a.compact:
+        ax.set_title("", loc="left")
     save(fig, out, "missing_rate", synth)
     made.append("missing_rate")
 
@@ -128,28 +132,37 @@ def main():
         ms_ = [m for m in ("retrain", "naive", "ad_extend", "meta_adapter") if g[(scen, m)]]
         if not ms_:
             continue
-        fig, ax = plt.subplots(figsize=(5.6, 3.4))
+        fig, ax = plt.subplots(figsize=((6.6, 1.95) if scen == "N1" else small) if a.compact else (5.6, 3.4))
         t0 = g[(scen, ms_[0])][0]["t0"]
         labels = []
         for m in ms_:
             H = [{h["round"]: h["full"] for h in r["history"]} for r in g[(scen, m)]]
             rounds = sorted(H[0])
             y = np.array([np.mean([h[k] for h in H]) for k in rounds])
-            ax.plot(rounds, y, color=COLOR[m], marker=MARK[m], markevery=max(1, len(rounds) // 8), lw=2, ms=5)
+            ax.plot(rounds, y, color=COLOR[m], marker=MARK[m], markevery=max(1, len(rounds) // 8), lw=2, ms=5,
+                    label=(LABEL_EN if LANG["lang"] == "en" else LABEL).get(m, m))
             labels.append((rounds[-1] + 0.02 * max(rounds), y[-1], m))
-        end_labels(ax, labels)
+        if a.compact:
+            ax.set_ylim(0, 105 if a.metric == "accuracy" else 80)
+            ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+        else:
+            end_labels(ax, labels)
         ax.axvline(t0, color="#999999", ls="--", lw=1)
-        ax.annotate(tr("chữ xuất hiện (T0)"), (t0, ax.get_ylim()[1]), xytext=(4, -12), textcoords="offset points",
-                    fontsize=8.5, color=TEXT)
+        ax.annotate(tr("chữ xuất hiện (T0)"), (t0, ax.get_ylim()[1]), xytext=(-4 if a.compact else 4, -12), textcoords="offset points",
+                    ha="right" if a.compact else "left", fontsize=8.5, color=TEXT)
         style(ax, f"{scen}: " + tr("modality mới xuất hiện giữa chừng"), "Round", tr("Accuracy đủ modality (%)"))
-        ax.set_xlim(right=max(rounds) * 1.22)
+        if not a.compact:
+            ax.set_xlim(right=max(rounds) * 1.22)
+        else:
+            ax.set_ylabel(ax.get_ylabel().replace("Full-modality", "Full"))
+            ax.set_title("", loc="left")
         name = "new_modality" if scen == "N1" else f"new_modality_{scen}"
         save(fig, out, name, synth)
         made.append(name)
 
     # 3) RQ4: Drop theo độ lệch dữ liệu
     alphas = [("K6", "α=0.1"), ("K2", "α=0.5"), ("K7", "α=1.0"), ("K8", "IID")]
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    fig, ax = plt.subplots(figsize=small)
     w = 0.38
     for i, m in enumerate(("fedavg", "adapter")):
         vals = [ms([r["final"]["full"]["acc"] - r["final"]["image_only"]["acc"] for r in g[(k, m)]]) for k, _ in alphas]
@@ -158,12 +171,14 @@ def main():
                capsize=3, hatch=None if i == 0 else "//", edgecolor="white", linewidth=0)
     ax.set_xticks(np.arange(len(alphas)), [l for _, l in alphas])
     style(ax, tr("Drop khi thiếu chữ theo độ lệch dữ liệu"), tr("Phân phối nhãn giữa client"), tr("Drop (điểm %)"))
-    ax.legend(frameon=False, fontsize=8.5)
+    ax.legend(frameon=False, fontsize=8.5, **(dict(ncol=2, loc="lower right", bbox_to_anchor=(1, 1)) if a.compact else {}))
+    if a.compact:
+        ax.set_title("", loc="left")
     save(fig, out, "alpha", synth)
     made.append("alpha")
 
     # 4) RQ2: accuracy theo MB đã truyền (K2)
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    fig, ax = plt.subplots(figsize=small)
     labels = []
     for m in ("fedavg", "adapter", "meta_adapter", "pmcmfl"):
         if not g[("K2", m)]:

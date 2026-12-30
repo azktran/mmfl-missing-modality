@@ -8,7 +8,7 @@ Có ba đợt chạy chính (214 lần) và hai thí nghiệm bổ sung ngày 18
 | 2 · MM-IMDb (lặp lại) | `notebooks/kaggle_mmimdb.ipynb` | 44 | `eduardschipatecua/mmimdb` | `results/mmimdb/runs.jsonl` | khoảng 1–1,5 giờ |
 | 3 · Độ mạnh của chữ | `notebooks/kaggle_text_strength.ipynb` | 48 | UPMC-Food101 (Gianmarco) | `results/text_strength/runs.jsonl` | trích embedding 30–60 phút + khoảng 1 giờ |
 
-**Bổ sung 18/12 (đã chạy ngày 18/12 và đưa vào bài, mục 6.6 và Bảng 6; số liệu ở `results/text_leak/summary.md` và `results/mmimdb/unimodal_summary.md`):**
+**Bổ sung 18/12 (đã chạy ngày 18/12 và đưa vào bài, mục 6.5 và Bảng 4; số liệu ở `results/text_leak/summary.md` và `results/mmimdb/unimodal_summary.md`):**
 
 | Thí nghiệm | Notebook | Số lần chạy | Dataset cần gắn | Kết quả | Thời gian |
 |---|---|---|---|---|---|
@@ -107,11 +107,11 @@ python scripts/hf_feats.py upload feats --repo <tài-khoản>/mmfl-clip-feats --
 
 ```bash
 python scripts/make_table.py results/runs.jsonl --outdir results/tables
-python scripts/make_figures.py results/runs.jsonl --outdir paper/figures --lang en
+python scripts/make_figures.py results/runs.jsonl --outdir paper/figures --lang en --compact
 python scripts/make_paper_tables.py results/runs.jsonl --outdir paper/tables
 python scripts/make_mmimdb_table.py results/mmimdb/runs.jsonl --out paper/tables/mmimdb.tex
 cp results/text_strength/text_strength.pdf results/text_strength/txt_share.pdf paper/figures/
-cd paper && latexmk main.tex                                                  # XeLaTeX → main.pdf
+cd paper && latexmk main.tex                                                  # pdfLaTeX → main.pdf (mẫu ICLR 2027)
 ```
 
 ## Kiểm tra kết quả có khớp bài không

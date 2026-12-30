@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who gets left behind?</title>
+<meta name="claude:search" content="Scroll story of a research project on adding a modality mid-training in federated learning, drawn as an animated night food market that ends at sunrise. It goes from the problem and earlier work to a failed first plan, the model, a playable 50-round simulation, a sign-reading mini-game, an ice cream seller who narrates, the discoveries and the answer. It also has settings, code links, references and BibTeX.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Bungee&display=swap">
+<style>
+/* A night food market. Night teal leads, lantern coral supports, sign butter is the accent = text. One palette in both themes. */
+:root{--night:#06323a;--deep:#04242b;--coral:#ff5d47;--butter:#ffd36b;--cream:#fff6e3;--mint:#86dcc8;--ink:#10292d}
+*{box-sizing:border-box;min-width:0}html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--night);color:var(--cream);font:17px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+h1,h2,h3,.big{font-family:Bungee,"Be Vietnam Pro",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(23px,3.1vw,38px);max-width:26ch}h3{font-size:19px}p{margin:0 0 1em;max-width:66ch}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px);position:relative}.in{max-width:1200px;margin:auto}
+.lead{font-size:19px;margin:18px 0 28px}
+.ink{color:var(--ink)}a{color:inherit;text-underline-offset:3px}
+button,.btn{font:700 16px/1.2 "Be Vietnam Pro",sans-serif;min-height:46px;padding:11px 20px;border-radius:99px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:transform .18s,background .18s,color .18s}
+button:hover,.btn:hover{transform:translateY(-3px)}:focus-visible{outline:3px solid var(--butter);outline-offset:3px}.ink :focus-visible{outline-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);align-items:center}
+.scroll{overflow-x:auto}svg{display:block}svg text{font-family:"Be Vietnam Pro",sans-serif}svg .sg{font-family:Bungee,sans-serif}
+.note{font-size:14.5px;opacity:.85}
+.sadm{display:none}.sad .sadm{display:inline}.sad .hap{display:none}
+.bridge{font:400 clamp(20px,2.7vw,33px)/1.2 Bungee,"Be Vietnam Pro",sans-serif;max-width:27ch;margin:clamp(44px,6vw,84px) 0 0 auto;text-align:right;text-wrap:balance}.bridge::after{content:"";display:block;width:26px;height:26px;border:solid;border-width:0 6px 6px 0;transform:rotate(45deg);margin:14px 12px 0 auto;animation:bob 1.6s ease-in-out infinite alternate}@keyframes bob{to{translate:0 9px}}
+#rope{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:20;list-style:none;margin:0;padding:0;display:none}#rope::before{content:"";position:absolute;right:21px;top:0;bottom:0;width:3px;background:#02161b}
+#rope a{display:flex;align-items:center;justify-content:flex-end;gap:8px;height:44px;text-decoration:none;font-size:14px;font-weight:700;position:relative}#rope a::after{content:"";width:22px;height:20px;border-radius:50%;background:#16505a;border:3px solid #02161b;margin-right:11px;transition:background .3s,box-shadow .3s,scale .3s}#rope span{background:#02161b;color:var(--cream);padding:3px 10px;border-radius:99px;opacity:0;translate:8px 0;transition:.25s;pointer-events:none}#rope a:hover span,#rope a:focus-visible span{opacity:1;translate:0 0}@media(min-width:1660px){#rope .now span{opacity:1;translate:0 0}}#rope .past::after{background:var(--coral)}#rope .now::after{background:var(--butter);box-shadow:0 0 22px 5px #ffd36b;scale:1.25}
+@media(min-width:1380px){#rope{display:block}}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@supports(animation-timeline:view()){.up{animation:up linear both;animation-timeline:view();animation-range:entry 0 entry 70%}@keyframes up{from{transform:translateY(60px) rotate(-1.2deg)}}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+#snd{position:fixed;right:14px;top:14px;z-index:30;background:#02161b;color:var(--cream);border-color:#2c6a74;font-size:14px;padding:9px 15px;min-height:44px}#snd[aria-pressed=true]{background:var(--butter);color:var(--ink);border-color:var(--butter)}
+#kem{position:fixed;left:14px;bottom:14px;z-index:30;display:flex;align-items:flex-end;gap:12px;pointer-events:none;color:var(--ink)}#kem>*{pointer-events:auto}
+#face{width:86px;height:86px;padding:0;border-radius:50%;background:#6fc3e8;border:5px solid var(--cream);overflow:hidden;box-shadow:0 8px 0 #0003;flex:none;animation:hi 2.6s ease-in-out infinite}#face svg{width:100%;height:100%}#face:hover{transform:scale(1.07)}#kem.on #face{animation:none;box-shadow:0 8px 0 #0003,0 0 0 6px var(--butter)}@keyframes hi{0%,70%,100%{rotate:0deg}78%{rotate:-9deg}86%{rotate:8deg}93%{rotate:-4deg}}
+#say2{background:var(--cream);border-radius:18px 18px 18px 4px;padding:12px 16px;font-weight:500;font-size:16px;line-height:1.4;max-width:min(300px,calc(100vw - 140px));margin-bottom:16px;box-shadow:0 8px 0 #0003;transition:opacity .3s,translate .3s}#say2.hid{opacity:0;translate:-14px 0;pointer-events:none}
+#kem .mo{transform-box:fill-box;transform-origin:50% 0}
+@media(max-width:600px){#face{width:66px;height:66px;border-width:4px}#say2{font-size:15px;padding:10px 13px}#snd{right:8px;top:8px;padding:6px 12px;font-size:13px}#hero .txt{padding-top:66px!important}}
+.shake{animation:shk .55s}@keyframes shk{15%{transform:translate(-12px,5px) rotate(-1deg)}35%{transform:translate(10px,-6px) rotate(1deg)}55%{transform:translate(-7px,3px)}75%{transform:translate(5px,-2px)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<ul id="rope" aria-label="Chapters"></ul><canvas id="fx" aria-hidden="true"></canvas><button id="snd" aria-pressed="false">Music: off</button><div id="kem"><button id="face" aria-label="Hear the ice cream seller tell this chapter"></button><div id="say2" role="status">Tap me. I will tell you the story.</div></div>
+
+<style>
+#hero{position:relative;overflow:hidden;background:linear-gradient(#031d24,#0a4650 58%,#14707a 80%);min-height:min(100svh,860px);display:flex;flex-direction:column;justify-content:space-between}
+#hero .txt{position:relative;z-index:3;padding:clamp(28px,5vw,64px) max(5vw,16px) 0;max-width:1290px;width:100%;margin:0 auto}
+#hero h1{font-size:clamp(25px,3.7vw,50px);max-width:24ch;color:var(--cream)}
+#hero .sub{font-size:clamp(17px,1.7vw,21px);max-width:54ch;margin:18px 0 22px}
+#hero .btn.go{background:var(--coral);border-color:var(--coral);color:#2a0803}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#glow{position:absolute;left:0;top:0;width:560px;height:560px;margin:-280px;border-radius:50%;background:radial-gradient(#ffd36b3d,#ffd36b00 68%);z-index:1;pointer-events:none;transform:translate(70vw,40vh)}
+#scene{position:relative;z-index:2;width:100%;height:clamp(300px,40vw,600px);margin-top:12px}@media(min-width:821px){#scene{margin-top:-9vw}}
+.lay{transition:transform .5s ease-out}.lay .hs{cursor:pointer}.lay .hs .on{transition:opacity .25s}.lay .hs:focus{outline:none}.lay .hs:focus-visible{filter:brightness(1.25)}.hs.nope{animation:nope .5s}@keyframes nope{25%{translate:-9px 0}50%{translate:9px 0}75%{translate:-5px 0}}
+.sway{animation:sway 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.steam{animation:steam 3.2s ease-out infinite;opacity:0}@keyframes steam{20%{opacity:.75}100%{opacity:0;transform:translateY(-26px)}}
+.flick{animation:flick 7s infinite}@keyframes flick{0%,6%,9%,12%,100%{opacity:1}7%,10%{opacity:.35}}
+.tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.2}}
+</style>
+<header id="hero"><canvas id="sky" aria-hidden="true"></canvas><div id="glow"></div>
+<div class="txt"><h1>Adding a modality mid-training in federated learning: who gets left behind?</h1>
+<p class="sub">Ten food stalls train one shared model on their dish photos. Halfway through, some stalls get written signs. Follow the ice cream stall. In every test we ran, it never gets one.</p>
+<div class="row"><a class="btn go" href="#market">Run the market</a><a class="btn" href="https://github.com/azktran/mmfl-missing-modality/blob/main/paper/main.pdf">Read the paper</a><a class="btn" href="https://github.com/azktran/mmfl-missing-modality">See the code</a></div><p class="note" style="margin-top:16px">Tap a dark sign to light it. Tap the sky to let a lantern go.</p></div>
+<svg id="scene" viewBox="0 0 1400 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A night food market. Some stalls have lit signs with the dish name, others have blank dark signs."></svg>
+</header>
+
+<style>
+.mq{background:var(--butter);color:var(--ink);overflow:hidden;white-space:nowrap;padding:13px 0;font:400 18px/1.3 Bungee,sans-serif;transform:rotate(-1deg) scale(1.02);position:relative;z-index:4}
+.mq div{display:inline-block;animation:mq 60s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}.mq i{font-style:normal;color:#c5301c;margin:0 14px}
+</style>
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<style>
+#problem{background:var(--deep);padding-bottom:40px}
+.tale{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);margin-top:20px}
+.pin{position:sticky;top:4vh;height:92vh;display:grid;place-items:center;align-self:start}.pin svg{width:100%;height:100%;max-height:660px}
+.step{min-height:78vh;display:flex;flex-direction:column;justify-content:center}.step h3{font-size:clamp(20px,2.4vw,29px);margin-bottom:14px}.step p{font-size:18.5px;max-width:46ch}.step .real{border-top:2px solid #2c6a74;padding-top:14px;font-size:16px;color:#cfe3e0}
+#ps .lk,#ps .pk,#ps .sg2{transition:opacity .5s}#ps .pk,#ps .sg2,#ps .ask{opacity:0}#ps[data-s="2"] .lk,#ps[data-s="3"] .lk,#ps[data-s="4"] .lk{opacity:.0}#ps:not([data-s="1"]) .pk{opacity:1}#ps[data-s="3"] .sg2,#ps[data-s="4"] .sg2{opacity:1}#ps:not([data-s="3"]):not([data-s="4"]) .tpk{opacity:0}
+#ps .ice{transition:opacity .6s}#ps[data-s="4"] .ice{opacity:.5}#ps .hub{transition:opacity .5s;opacity:.28}#ps:not([data-s="1"]) .hub{opacity:1}#ps .ask{transition:opacity .5s}#ps[data-s="4"] .ask{opacity:1}
+#problem .step:last-child{min-height:92vh}
+@media(max-width:820px){.tale{grid-template-columns:minmax(0,1fr);gap:0}.pin{top:0;height:46vh;background:var(--deep);z-index:2;margin:0 -16px;padding:8px 16px}.step{min-height:52vh}}
+</style>
+<section class="band" id="problem"><div class="in"><h2>First, the problem</h2>
+<div class="tale"><div class="pin"><svg id="ps" data-s="1" viewBox="0 0 640 650" role="img" aria-label="Five food stalls around a shared kitchen. As the story goes on, they exchange updates, three of them get signs, and the ice cream stall is left dim."></svg></div>
+<div><div class="step" data-n="1"><h3>Everyone has data. Nobody can hand it over.</h3><p>Each stall has its own dish photos and wants a model that recognises dishes. One stall alone has too little data, but the photos have to stay at home.</p><p class="real">In real life, think of hospitals with patient scans.</p></div>
+<div class="step" data-n="2"><h3>So they share what they learn, not what they have</h3><p>Every round, each stall trains the model on its own photos and sends only the changes. A kitchen averages them and sends one better model back to everyone. This is federated learning.</p><p class="real">A stall is a client. The kitchen is the server.</p></div>
+<div class="step" data-n="3"><h3>Then a new kind of data turns up</h3><p>Halfway through, some stalls start writing signs. Now they have photos and text, two modalities. The ice cream stall still has photos only.</p><p class="real">Some hospitals digitise their written reports this year. Others do it much later, or never.</p></div>
+<div class="step" data-n="4"><h3>One model now serves two kinds of stall</h3><p>The kitchen wants the model to use the signs. But everyone receives the same model. If it learns to lean on signs, the ice cream stall gets a worse model than yesterday, for an upgrade it never received.</p><p class="real">That is the question of our paper: when a modality is added mid-training, who gets left behind?</p></div></div></div>
+</div></section>
+
+<style>
+#before{background:var(--butter)}
+.lit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.6vw,36px);margin-top:34px}.lit h3{font-size:18px;margin:16px 0 8px;min-height:2.2em}.lit p{font-size:15.5px;margin:0 0 8px}.lit .who2{font-weight:700}
+.sky2{background:var(--deep);border-radius:18px;padding:16px 14px 12px;color:var(--cream)}.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}.g i{aspect-ratio:1;border-radius:50%;background:#174852}.g i.y{background:var(--butter);box-shadow:0 0 9px #ffd36b}.g i.n{background:none;border:1.5px dashed #2c6a74}.tl{display:flex;justify-content:space-between;font-size:13px;margin-top:10px;color:#cfe3e0}
+.sky2{position:relative}.ours{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center;margin-top:56px}.ours .sky2{padding:26px 24px 18px;border-radius:28px;box-shadow:0 0 0 7px var(--coral)}.ours h3{font-size:clamp(22px,2.8vw,33px);margin-bottom:12px}
+.lab{display:grid;grid-template-columns:92px minmax(0,1fr);gap:9px 12px;align-items:center;font-size:14px}.lab .g{gap:clamp(3px,.8vw,9px)}
+@media(max-width:980px){.lit{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:820px){.ours{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.lit{grid-template-columns:minmax(0,1fr)}.lit h3{min-height:0}.lab{grid-template-columns:70px minmax(0,1fr)}}
+</style>
+<section class="band ink" id="before"><div class="in"><h2>Others had already studied missing signs</h2>
+<p class="lead">So we read what they did. In each picture a row is one client and time runs left to right. A lit bulb means that client has the extra modality.</p>
+<div class="lit" id="lit"></div>
+<p style="margin-top:30px">3FM takes another route: it meta-learns a model that can adapt to new modalities. We tested only a reduced version of that idea, so our numbers say nothing about 3FM itself.</p>
+<div class="ours"><div class="sky2"><div class="lab" id="ol"></div><div class="tl"><span>Training starts</span><span>Text arrives</span><span>Training ends</span></div></div>
+<div><h3>One picture was missing</h3><p>Some clients already in the federation gain a modality in the middle of training. The others keep going without it.</p><p>As far as we found, nobody had measured what that does to the last row.</p></div></div>
+<div class="bridge">We did not see it right away. First we had another plan.</div></div></section>
+
+<style>
+#turn{background:#ffb3bf}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:44px;align-items:start}.nt{background:var(--cream);padding:34px 24px 24px;position:relative;box-shadow:0 14px 0 -4px #10292d1f;border-radius:4px}.nt:nth-child(1){rotate:-2.5deg}.nt:nth-child(2){rotate:1.6deg;margin-top:34px}.nt:nth-child(3){rotate:-1deg}.nt::before{content:"";position:absolute;top:-11px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d8d,#d8321b 60%)}.nt h3{margin-bottom:10px}.nt p{font-size:16px}.nt p:last-child{margin:0}
+.stamp{position:absolute;right:-6px;bottom:-26px;font:400 19px/1 Bungee,sans-serif;color:#c5301c;border:5px solid;border-radius:10px;padding:11px 14px;transform:rotate(-9deg);background:#fff6e3}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin:12px 0}.vs b{font:400 21px Bungee,sans-serif}
+.turnq{margin-top:clamp(70px,9vw,120px);text-align:center}.turnq .big{font-size:clamp(29px,5.4vw,70px);max-width:19ch;margin:0 auto 22px}.turnq p{margin:auto;font-size:19px}
+@media(max-width:820px){.notes{grid-template-columns:minmax(0,1fr);gap:46px}.nt:nth-child(2){margin:0}}
+</style>
+<section class="band ink" id="turn"><div class="in"><h2>Our first plan lost to our own data</h2>
+<div class="notes"><div class="nt"><h3>The plan</h3><p>Some clients lack text from start to finish. Give each modality an adapter, train with modality dropout, and beat the simple habit of filling the gap with zeros.</p><p>&nbsp;</p><div class="stamp">Rejected</div></div>
+<div class="nt"><h3>The warning</h3><p>Before our first real run, we found a public repository with almost the same recipe: frozen CLIP, adapters and dropout. It reported that dropout did not beat zeros.</p><p>So we moved a side question to the centre, and kept the plan only as something to test.</p></div>
+<div class="nt"><h3>The result</h3><p>The first real runs agreed with the warning. Photo-only accuracy, half of the stalls without text:</p><div class="vs"><span>Filling with zeros</span><b>69.3%</b><span>Our plan</span><b>68.4%</b></div><p>So the plan was out. But keep this result in mind: it turns out to be a clue.</p></div></div>
+<div class="turnq"><p>The side question was this one:</p><div class="big">What if the text is not missing, just late?</div><p>It sounds like a detail. It changes everything, because now there is a working model to protect.</p></div></div></section>
+
+<style>
+#how{background:var(--mint)}
+.need{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px);margin:34px 0 56px}.need div{background:var(--ink);color:var(--cream);border-radius:24px;padding:24px}.need p{margin:10px 0 0;font-size:16px}.need b{color:var(--butter)}@media(max-width:760px){.need{grid-template-columns:minmax(0,1fr)}}
+#how .ctl button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--butter)}
+#flow{width:100%;min-width:820px;height:auto}
+.dash{stroke-dasharray:3 13;stroke-linecap:round;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-16}}
+#tx{transition:opacity .5s}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px);margin-top:40px}.ways>div{border-top:5px solid var(--ink);padding-top:16px}.ways p{margin:8px 0 0}
+@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band ink" id="how"><div class="in">
+<h2>What would a gentle upgrade look like?</h2>
+<p class="lead">We started from the ice cream stall and asked for three things. Each one became a part of the model we call AD-extend.</p>
+<div class="need"><div><h3>Do not shake a working model</h3><p>The new text branch must change nothing on its first day. <b>So its last layer starts at zero</b>, an idea from LoRA.</p></div><div><h3>Do not forget photos</h3><p>Even stalls with signs should keep practising without them. <b>So we hide the photo or the text at random</b>, which is modality dropout.</p></div><div><h3>Do not let guesses vote</h3><p>A stall without signs learns nothing about text. <b>So it does not send the text branch</b>, and the kitchen averages it over the others.</p></div></div>
+<h3 style="font-size:clamp(21px,2.6vw,30px)">Inside, it is one small model</h3>
+<p class="lead">CLIP ViT-B/32 stays frozen, so stalls never train or send its 151 million weights. They train 421,093 parameters: two adapters, one fusion layer and a classifier. That is about 1.7 MB per upload instead of 605 MB.</p>
+<div class="ctl"><fieldset><legend>Look inside at</legend><div class="row" id="ph"></div></fieldset></div>
+<div class="scroll" tabindex="0" aria-label="Model diagram"><svg id="flow" viewBox="0 0 1100 390" role="img" aria-label="Photo and text pass through frozen CLIP, an adapter and a mask, then a fusion layer and a classifier"></svg></div>
+<p id="phs" style="min-height:5em;margin-top:14px"></p>
+<h3 style="margin-top:52px;font-size:clamp(21px,2.6vw,30px)">Three ways to add the text branch</h3><div class="ways">
+<div class="up"><h3>Retrain</h3><p>Throw away the trained weights at round 25 and start again with whatever each stall now has.</p></div>
+<div class="up"><h3>Naive</h3><p>Keep the model. The text adapter starts with random weights, and training uses no dropout.</p></div>
+<div class="up"><h3>AD-extend (ours)</h3><p>Keep the model. The adapter's last layer starts at zero, so it passes CLIP's output through unchanged. Modality dropout then hides the photo or the text in half of the samples that have both.</p></div>
+</div><div class="bridge">None of these parts is new. The question is whether together they protect the ice cream stall. Time to open the market.</div></div></section>
+
+<style>
+#market{background:var(--night)}
+.ctl{display:flex;flex-wrap:wrap;gap:18px 34px;margin:26px 0 10px}.ctl fieldset{border:0;padding:0;margin:0}.ctl legend{padding:0;margin-bottom:8px;font-weight:700}
+.ctl button{padding:10px 16px}.ctl button[aria-pressed=true]{background:var(--c,var(--cream));border-color:var(--c,var(--cream));color:var(--ink)}
+.stage{background:radial-gradient(#0e5863,#04242b 72%);border-radius:28px;overflow:hidden}
+#ring{width:100%;height:auto}
+.st{transition:opacity .4s}.st .on{opacity:0;transition:opacity .35s}.st.lit .on{opacity:1}.st.lit .pop{animation:pop .7s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{0%{transform:scale(.2)}}.pop{transform-box:fill-box;transform-origin:50% 50%}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin:18px 0}
+#go{background:var(--butter);border-color:var(--butter);color:var(--ink);min-width:112px;justify-content:center}
+input[type=range]{width:100%;height:44px;accent-color:var(--butter);cursor:pointer;margin:0}
+#rnd{font-size:21px;min-width:120px;text-align:right}
+#say{font-size:18px;min-height:3.2em;margin:0}
+.res{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px;margin-top:22px;align-items:end}
+#ch{width:100%;height:300px}
+.fin div{display:grid;grid-template-columns:104px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:9px 0}.fin span{height:22px;border-radius:0 11px 11px 0;display:block;transition:width .5s}.fin b{text-align:right}
+@media(max-width:820px){.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.play{grid-template-columns:auto minmax(0,1fr)}.play input{grid-row:2;grid-column:1/-1}}
+</style>
+<section class="band" id="market"><div class="in">
+<h2>Open the market and watch the ice cream stall</h2>
+<p class="lead">Each round, every stall trains on its own data and sends its small update to the kitchen, which averages them and sends one model back. At round 25 the signs arrive. Percentages are the shared model's real test accuracy with the inputs each stall has, averaged over 3 seeds.</p>
+<div class="ctl"><fieldset><legend>How should the kitchen add text?</legend><div class="row" id="ms"></div></fieldset><fieldset><legend>How many stalls get signs?</legend><div class="row" id="rs"></div></fieldset></div>
+<div class="stage"><svg id="ring" role="img" aria-label="Ten stalls around a shared kitchen, exchanging updates"></svg></div>
+<div class="play"><button id="go">Play</button><input id="t" type="range" min="1" max="50" value="25" aria-label="Training round"><div id="rnd" class="big">Round 25</div></div>
+<p id="say" aria-live="polite"></p>
+<div class="res"><div><h3>Accuracy with photos only</h3><svg id="ch" role="img" aria-label="Photo-only accuracy per round for the three strategies"></svg></div>
+<div class="fin"><h3>Photo-only accuracy after round 50</h3><div id="fin" style="display:block;margin:12px 0"></div><p class="note" id="fn"></p></div></div>
+<div class="bridge">Press Retrain and look at round 25 again. That fall was our first real discovery.</div></div></section>
+
+<style>
+#drop{background:var(--coral)}.hurt svg{width:210px;height:220px;margin:0 0 14px -8px}
+.fall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.fall .bars{height:300px;display:flex;align-items:flex-end;gap:12px;border-bottom:4px solid var(--ink)}
+.fall .bars div{flex:1;border-radius:18px 18px 0 0;background:var(--ink);color:var(--cream);text-align:center;padding-top:12px;font:400 clamp(17px,2vw,24px)/1 Bungee,sans-serif}.fall .bars div+div{background:var(--butter);color:var(--ink)}
+.fall p{margin:10px 0 0;font-size:15.5px}
+.ck{list-style:none;padding:0;margin:24px 0 0}.ck li{padding:12px 0;border-top:2px solid #10292d44}.ck b{display:block}
+</style>
+<section class="band ink" id="drop"><div class="in two"><div>
+<div class="hurt" id="hurt"></div><h2>Starting again halves what it gets</h2>
+<p class="lead">A restart was always going to cost something. The size of the bill is the striking part. One round later, photo-only performance is about half of what it was, on two very different datasets: dishes and films.</p>
+<p>The model does recover. With both inputs it needs 5 to 7 rounds on Food-101 and about 12 on MM-IMDb. Until then, every client is served the weaker model, including those that never asked for the upgrade.</p></div>
+<div class="fall up"><div><div class="bars"><div style="height:68%">68.0</div><div style="height:33%">33.0</div></div><p><b>Food-101</b>, accuracy %, before and one round after Retrain</p></div><div><div class="bars"><div style="height:55%">55.0</div><div style="height:26.3%">26.3</div></div><p><b>MM-IMDb</b>, micro-F1, before and one round after Retrain</p></div></div>
+</div><div class="in"><div class="bridge">So never restart. Keep the model and add a text branch. Problem solved?</div></div></section>
+
+<style>
+#leak{background:var(--deep)}
+.sign{background:var(--butter);color:var(--ink);border-radius:20px;padding:clamp(22px,4vw,44px);font:400 clamp(24px,3.8vw,42px)/1.25 Bungee,sans-serif;box-shadow:0 0 0 8px #0b4a54,0 0 70px #ffd36b66;transform:rotate(-1.5deg)}
+.sign s{text-decoration:none;position:relative;transition:color .35s .15s}.sign s::after{content:"";position:absolute;inset:.08em -.1em;background:var(--ink);border-radius:8px;transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.7,0,.2,1)}.off .sign s::after{transform:none}
+.mt{display:grid;gap:18px;margin-top:8px}.mt div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline}.mt i{grid-column:1/-1;height:16px;border-radius:9px;background:#0f4e58;overflow:hidden}.mt i::before{content:"";display:block;height:100%;width:var(--w);background:var(--c);border-radius:9px;transition:width .8s cubic-bezier(.3,1.3,.5,1)}.mt b{font:400 25px Bungee,sans-serif}
+.half{display:flex;gap:clamp(20px,5vw,64px);flex-wrap:wrap;margin:44px 0 0}.half div{flex:1 1 230px}.half .big{font-size:clamp(44px,6vw,76px);color:var(--butter)}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:22px 0}
+#wall div{background:#0b4a54;border-radius:14px;padding:8px 6px 9px;text-align:center;transition:background .3s,transform .4s;font:400 13px/1.2 Bungee,sans-serif}#wall svg{width:64px;height:50px;margin:auto}#wall span{display:block;background:var(--butter);color:var(--ink);border-radius:7px;padding:5px 3px;margin-top:4px;min-height:42px;display:grid;place-items:center}
+#wall .bad{transform:rotate(-3deg)}#wall .bad span{background:var(--coral)}
+.str{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:20px}
+@media(max-width:820px){.str{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,44px);margin:34px 0 20px}.duel>div{background:#0b3a43;border-radius:26px;padding:24px}.duel .vs2{display:flex;gap:clamp(14px,3vw,44px);margin-top:14px;flex-wrap:wrap}.duel b{display:block;font:400 clamp(32px,4.6vw,58px)/1.05 Bungee,sans-serif}.duel .lo2 b{color:var(--coral)}.duel .hi2 b{color:var(--mint)}@media(max-width:620px){.duel{grid-template-columns:minmax(0,1fr)}}
+.case{font-size:clamp(21px,2.8vw,33px);margin:76px 0 12px}
+</style>
+<section class="band" id="leak"><div class="in">
+<h2>Not quite. Keeping the model can still make it forget</h2>
+<p class="lead">Naive keeps the model. When 80% of stalls get signs, it still slowly forgets photos on Food-101. AD-extend does not. Then we repeated the test on films, to see whether that holds elsewhere.</p>
+<div class="duel"><div><h3>Food-101, photos only</h3><div class="vs2"><div class="lo2"><b>65.3%</b>Naive</div><div class="hi2"><b>68.1%</b>AD-extend</div></div></div><div><h3>MM-IMDb, posters only</h3><div class="vs2"><div class="hi2"><b>54.8</b>Naive, micro-F1</div><div class="hi2"><b>54.8</b>AD-extend, micro-F1</div></div></div></div>
+<p>On films, the harm was gone. We could have left that out. Instead it became the best question of the project: what is special about Food-101?</p>
+<h3 class="case">Our hunch: the signs on Food-101 are too good</h3><p>If strong text tempts the model away from photos, weaker text should do less harm. So we sabotaged the signs, giving more and more dishes the sign of another dish. Drag the slider.</p>
+<div class="str"><div><label for="sw">Signs replaced with a sign from another dish: <b id="swv">0%</b></label><input id="sw" type="range" min="0" max="4" step="1" value="0"><div id="wall" aria-hidden="true"></div></div>
+<div><div class="big" id="adv" style="font-size:clamp(54px,7vw,92px);color:var(--mint)">+2.8</div><p>points: AD-extend's photo-only lead over Naive.</p><p>Text-only accuracy at this level: <b id="tacc">85.6%</b></p></div></div>
+<p>The hunch held. The weaker the signs, the smaller the harm, down to nothing. But that raised another question: why were the original signs so strong?</p>
+<h3 class="case">So we sat down and read the signs</h3><p style="margin-bottom:30px">The text in Food-101 is mostly the title of the web page a photo came from. Here is a real one. See what happens when the dish name comes off.</p><div class="two" id="lk"><div><div class="sign">Mom's Maple-<s>Apple Pie</s> Recipe</div><p style="margin:34px 0 0"><button id="cut" aria-pressed="false">Take the dish name off</button></p></div>
+<div class="mt"><div style="--c:var(--butter)"><span>Text-only model accuracy</span><b id="m0">84.2%</b><i id="b0" style="--w:84.2%"></i></div><div style="--c:var(--coral)"><span>Naive, photos only</span><b id="m1">65.3%</b><i id="b1" style="--w:65.3%"></i></div><div style="--c:var(--mint)"><span>AD-extend, photos only</span><b id="m2">68.1%</b><i id="b2" style="--w:68.1%"></i></div></div></div>
+<div class="half"><div><div class="big">76%</div><p>of Food-101 test texts contain the name of the dish in the photo.</p></div><div><div class="big">75%</div><p>of test labels can be guessed by matching names, with no learning at all.</p></div><div><div class="big" id="gap">2.8 pts</div><p id="gapt">AD-extend's photo-only lead over Naive with the original text.</p></div></div>
+<p style="margin-top:34px;font-size:19px">The signs were giving away the answer. A model that can read them hardly needs the photo, which fits the harm we measured. This matters beyond our paper: any study that compares text and images on this dataset should keep it in mind.</p>
+<p class="note">How the forgetting happens inside the network is still open. We tested two explanations: fusion weights moving to text, and client groups pulling in opposite directions. Our measurements support neither.</p>
+<div class="bridge">Easy to laugh at the model. Would you have looked at the photo?</div></div></section>
+<style>
+#play{background:#ffb3bf}
+#gm{background:var(--ink);color:var(--cream);border-radius:32px;padding:clamp(20px,4vw,44px);max-width:760px;margin:32px auto 0;min-height:600px;display:grid;align-content:center}#gm [hidden]{display:none!important}
+#gi{text-align:center}#gi p{margin:16px auto}#gdemo{display:flex;justify-content:center;gap:12px}#gdemo svg{width:29%;max-width:150px;height:auto;background:#1d5a63;border-radius:18px}#gdemo g,#gph g{filter:grayscale(1) blur(3px) contrast(.8)}
+#gm .btn2{background:var(--butter);border-color:var(--butter);color:var(--ink);font-size:18px;padding:14px 28px}
+#gp{display:grid;justify-items:center;gap:14px}.gsign{background:var(--butter);color:var(--ink);font:400 clamp(24px,5vw,36px)/1 Bungee,sans-serif;border-radius:14px;padding:16px 26px;min-width:min(320px,100%);min-height:68px;display:grid;place-items:center;box-shadow:0 0 44px #ffd36b88}.gsign.dark{background:#02161b;box-shadow:inset 0 0 0 3px #2c6a74}
+#gph{background:#1d5a63;border-radius:24px;width:min(290px,80%)}#gph svg{width:100%;height:auto}#gph.clear g{filter:none}
+.gbar{width:min(520px,100%);height:12px;border-radius:9px;background:#02161b;overflow:hidden}.gbar div{height:100%;background:var(--coral);border-radius:9px}
+#go4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(520px,100%)}#go4 button{justify-content:center;min-height:56px;border-radius:16px;font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(14px,3.4vw,18px);padding:8px}#go4 .yes{background:var(--mint);border-color:var(--mint);color:var(--ink)}#go4 .bad{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+#gt{width:22px;height:22px;accent-color:var(--butter)}.gl{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;justify-content:center}
+#gbars{display:grid;gap:16px;margin:22px 0}#gbars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}#gbars b{font:400 19px Bungee,sans-serif}#gbars i{grid-column:1/-1;height:18px;border-radius:9px;background:#02161b;overflow:hidden}#gbars u{display:block;height:100%;border-radius:9px;animation:gw .9s cubic-bezier(.3,1.3,.5,1)}@keyframes gw{from{width:0}}#gmsg{font-size:19px}
+</style>
+<section class="band ink" id="play"><div class="in"><h2>Your turn to be the model</h2><p class="lead">Twelve blurry photos. Name the dish <b>in the photo</b>. There may be a sign to help you.</p>
+<div id="gm"><div id="gi"><div id="gdemo"></div><p>You have about four seconds for each. Click a name, or press 1 to 4.</p><button id="g0" class="btn2">Start</button><label class="gl" for="gt" style="margin-top:14px"><input type="checkbox" id="gt">Play without a timer</label></div>
+<div id="gp" hidden><div id="gn"></div><div id="gs" class="gsign"></div><div id="gph"></div><div class="gbar"><div id="gb"></div></div><div id="go4"></div></div>
+<div id="gr" hidden><h3 style="font-size:clamp(22px,3vw,32px)">How you did</h3><div id="gbars"></div><p id="gmsg" aria-live="polite"></p><p class="note">This is a game, not one of our experiments. Your answers stay on this page.</p><button id="g1" class="btn2">Play again</button></div></div>
+<div class="bridge">One loose end was left: the plan that failed at the very start.</div></div></section>
+
+<style>
+#nat{background:var(--butter)}#nc{width:100%;height:330px}
+.dots{margin-top:38px;position:relative;height:150px;border-bottom:4px solid var(--ink)}.dots div{position:absolute;bottom:-11px;transform:translateX(-50%);text-align:center;font-size:14.5px;line-height:1.25;width:112px}.dots div::after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--ink);margin:6px auto 0}.dots .t{bottom:-11px}.dots .hi::after{background:#e23c25;animation:pulse 1.8s infinite}.dots .t::before{content:"";order:2}.dots b{display:block;font:400 20px Bungee,sans-serif}
+.dots .t::after{height:78px;width:4px;border-radius:0}@keyframes pulse{from{box-shadow:0 0 0 0 #e23c2599}to{box-shadow:0 0 0 20px #e23c2500}}
+</style>
+<section class="band ink" id="nat"><div class="in"><h2>The failed plan was telling us something</h2><p class="lead">Why did dropout not beat zeros? Our explanation: the ice cream stall, and every stall like it, was already doing dropout's job.</p>
+<div class="two" style="margin-top:24px;align-items:start"><div><p>Dropout teaches a model to cope with photos alone. When many stalls have only photos from the start, they teach it that for free, with real data. So the gain over simply filling the missing text with zeros shrinks from +4.5 points when no stall lacks text to −0.9 when half of them do.</p><svg id="nc" role="img" aria-label="Photo-only accuracy: zero-filling rises from 62.9 to 70.1 as more stalls lack text; adapter plus dropout goes from 67.5 to 68.7"></svg></div>
+<div><h3>Which part helps?</h3><p style="margin-top:10px">Photo-only accuracy with half of the stalls lacking text. Removing the adapter gives the best federated result, so the useful part is dropout.</p><div class="dots"><div class="lo" style="left:12%"><b>66.2</b>no dropout</div><div class="t" style="left:48%"><b>68.4</b>both parts</div><div style="left:63%"><b>69.3</b>zero-filling</div><div class="t hi" style="left:87%"><b>70.7</b>no adapter</div></div><p class="note" style="margin-top:22px">Position shows accuracy on a scale from about 65.5 to 71.5%.</p></div></div><div class="bridge">The stalls we worried about were helping everyone all along. Now we can answer the question.</div></div></section>
+
+<style>
+#end{--d:clamp(270px,39vw,560px);background:linear-gradient(to top,#ffe2a6,#ffc98a calc(var(--d)*.3),#e98a86 calc(var(--d)*.6),#1c6f78 calc(var(--d)*1.02),#06323a calc(var(--d)*2),#04242b);padding-bottom:0;overflow:hidden}
+#end h2{font-size:clamp(30px,5.6vw,72px);max-width:16ch}
+.ans{font-size:clamp(19px,2.1vw,25px);line-height:1.5;max-width:44ch;margin:26px 0 0}
+.do{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin:56px 0}.do svg{width:92px;height:92px;margin-bottom:12px}.do h3{font-size:21px;margin-bottom:8px}
+.sure{display:grid;gap:0}.sure div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 30px;padding:18px 0;border-top:2px solid #ffffff2e}.sure p{margin:0;max-width:72ch}
+.last{font:400 clamp(21px,3.1vw,38px)/1.22 Bungee,"Be Vietnam Pro",sans-serif;max-width:27ch;margin:70px auto 0;text-align:center;text-wrap:balance}
+#dawn{width:100vw;margin:10px calc(50% - 50vw) 0;height:var(--d)}
+@media(max-width:760px){.do{grid-template-columns:minmax(0,1fr)}.sure div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="end"><div class="in"><h2>So, who gets left behind?</h2>
+<p class="ans">The clients that do not get the new modality, if the upgrade forgets about them. Restarting hurts them at once. Bolting on a random branch can hurt them slowly. A branch that starts silent, trained with dropout, did not.</p>
+<h3 style="margin-top:64px;font-size:clamp(21px,2.6vw,30px)">If you run a market like this one</h3>
+<div class="do" id="do"></div>
+<h3 style="font-size:clamp(21px,2.6vw,30px);margin-bottom:18px">How sure are we?</h3>
+<div class="sure"><div><h3>Holds on both datasets</h3><p>Restarting roughly halves photo-only performance. AD-extend adds text without that drop and ends best or tied for best at every share of clients we tested. In our ablations, dropout is the part that helps, not the adapter.</p></div>
+<div><h3>Depends on the text</h3><p>Naive hurts photo-only clients on Food-101 when 80% of clients get text. The harm shrinks as the text says less about the label, and it did not appear on MM-IMDb.</p></div>
+<div><h3>Still open</h3><p>Why Naive forgets: two explanations failed our checks. And clients without text stay 22 to 25 points behind those with it, whichever method we use. AD-extend protects them. It does not lift them up.</p></div></div>
+<p class="last">The ice cream stall never got a sign. With AD-extend, its model went from 68.0% before the signs came to 68.1% at the end.</p></div>
+<svg id="dawn" viewBox="0 0 1400 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Sunrise over the market. The ice cream stall still has no sign, and its owner is smiling."></svg></section>
+
+<style>
+#rep{background:var(--night)}dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 22px;margin:0}dt,dd{padding:9px 0;margin:0;border-top:1px solid #ffffff2b}dt{font-weight:700;color:var(--butter)}
+pre{background:var(--deep);border-radius:16px;padding:18px;overflow-x:auto;font:14px/1.6 ui-monospace,Consolas,monospace;margin:14px 0}
+.lim{columns:2 300px;column-gap:48px;padding-left:20px;margin:20px 0 0}.lim li{break-inside:avoid;margin-bottom:12px}
+footer{background:var(--deep)}.who{display:flex;flex-wrap:wrap;gap:12px 34px;font:400 clamp(18px,2.1vw,25px)/1.3 Bungee,"Be Vietnam Pro",sans-serif;margin:18px 0 6px;padding:0;list-style:none}.who li:hover{color:var(--butter)}
+.refs{font-size:15px;padding-left:20px}.refs li{margin-bottom:8px}
+</style>
+<section class="band" id="rep"><div class="in"><h2>Run it yourself</h2>
+<div class="two" style="margin-top:30px;align-items:start"><dl><dt>Data</dt><dd>UPMC Food-101: 101 classes, 67,972 training and 22,716 test pairs. MM-IMDb: 23 genres, several per film</dd><dt>Clients</dt><dd>10, simulated, Dirichlet split with alpha 0.5</dd><dt>Training</dt><dd>FedAvg, 50 rounds, 1 local epoch, Adam, batch 64, learning rate 0.003</dd><dt>Dropout</dt><dd>0.5 on Food-101, 0.3 on MM-IMDb, chosen on 10% validation data</dd><dt>Text arrives</dt><dd>Round 25, at 20, 50 or 80% of clients</dd><dt>Measure</dt><dd>Accuracy or micro-F1 with both inputs, photo only and text only, 3 seeds</dd><dt>Compute</dt><dd>235 runs on Kaggle with two T4 GPUs</dd></dl>
+<div><p>Check the code in a few minutes, without a GPU:</p><pre id="cmd">git clone https://github.com/azktran/mmfl-missing-modality
+cd mmfl-missing-modality
+pip install -r requirements.txt && pip install -e .
+pip install pytest
+python -m pytest -q
+python scripts/kiem_chung.py all</pre><div class="row"><button data-c="cmd">Copy commands</button><a class="btn" href="https://github.com/azktran/mmfl-missing-modality/blob/main/REPRODUCE.md">Full guide</a></div><p class="note" style="margin-top:18px">A team member reran all 44 MM-IMDb runs and all 48 text-strength runs on a separate Kaggle account. All 92 matched our published numbers.</p></div></div>
+<h2 style="margin-top:80px;font-size:clamp(24px,3vw,36px)">What this study cannot tell you</h2>
+<ul class="lim"><li>The federation is simulated: 10 clients that all join every round.</li><li>Text arrives after photos, at one round only. Other orders and times are untested.</li><li>CLIP is frozen. Fine-tuning the encoders may behave differently.</li><li>AD-extend changes two things at once, the zero start and dropout. We have not separated their effects when text is added.</li><li>Baselines with their own settings were tuned less than our method.</li><li>Food-101 text leaks labels, so every score that uses its text is higher than it should be.</li></ul>
+</div></section>
+
+<footer class="band"><div class="in"><h2 style="font-size:clamp(24px,3vw,36px)">The team</h2><ul class="who"><li>Trần Minh Đức</li><li>Nguyễn Vũ Trí Hùng</li><li>Lê Hoàng Minh</li><li>Trần Anh Sơn</li><li>Nguyễn Đức Thắng</li></ul><p>Foreign Trade University, Hanoi</p>
+<div class="two" style="margin-top:44px;align-items:start"><div><h3>Work we build on</h3><ul class="refs" id="refs" style="margin-top:14px"></ul></div><div><h3>Cite</h3><pre id="bib">@misc{tran2026adding,
+  title  = {Adding a Modality Mid-Training in Federated
+            Learning: Who Gets Left Behind?},
+  author = {Trần Minh Đức and Nguyễn Vũ Trí Hùng and
+            Lê Hoàng Minh and Trần Anh Sơn and
+            Nguyễn Đức Thắng},
+  year   = {2026},
+  note   = {Course project, Foreign Trade University},
+  url    = {https://github.com/azktran/mmfl-missing-modality}
+}</pre><button data-c="bib">Copy BibTeX</button><p class="note" style="margin-top:22px">Much of the code and draft text was written with an AI assistant, directed and checked by the team. The ice cream seller is a made-up character with a computer-generated voice (Kokoro).</p></div></div></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+const D={"N1":{"retrain":{"image_only":[9.1,31.0,47.2,54.0,57.5,59.8,61.2,62.3,63.2,63.9,64.8,65.3,65.7,66.0,66.4,66.7,67.0,67.0,67.4,67.4,67.7,67.6,67.9,68.0,9.5,33.0,48.0,54.1,57.3,59.2,60.6,61.5,62.3,63.1,63.8,64.3,64.7,65.2,65.5,65.9,66.2,66.4,66.4,66.7,66.7,67.0,67.1,67.2,67.5,67.5],"full":[8.8,31.0,47.1,54.0,57.5,59.8,61.2,62.2,63.2,63.9,64.8,65.3,65.7,66.0,66.5,66.8,67.0,67.0,67.4,67.3,67.7,67.6,67.8,67.9,17.6,51.7,74.0,81.2,84.9,86.7,87.8,88.6,89.2,89.7,90.2,90.3,90.7,90.7,90.9,91.1,91.1,91.2,91.3,91.4,91.4,91.5,91.4,91.6,91.6,91.6]},"naive":{"image_only":[10.4,31.6,47.9,54.0,57.6,59.9,61.4,62.5,63.2,63.8,64.4,65.1,65.5,65.8,66.3,66.7,67.0,67.1,67.3,67.5,67.6,67.8,67.9,67.9,67.8,67.4,67.2,67.1,67.3,67.3,67.3,67.3,67.4,67.4,67.4,67.3,67.5,67.4,67.2,67.3,67.2,67.1,67.2,67.2,67.2,67.3,67.0,67.2,67.1,67.3],"full":[10.1,31.6,48.0,54.0,57.6,59.9,61.4,62.5,63.2,63.7,64.3,65.0,65.5,65.7,66.3,66.6,66.9,67.0,67.3,67.3,67.5,67.6,67.8,67.7,73.3,82.9,86.7,88.3,89.4,89.9,90.3,90.7,90.9,91.2,91.2,91.3,91.4,91.5,91.5,91.5,91.5,91.5,91.6,91.6,91.5,91.5,91.6,91.5,91.4,91.5]},"ad_extend":{"image_only":[9.1,31.0,47.2,54.0,57.5,59.8,61.2,62.3,63.2,63.9,64.8,65.3,65.7,66.0,66.4,66.7,67.0,67.0,67.4,67.4,67.7,67.6,67.9,68.0,67.7,67.8,67.9,68.0,68.0,68.1,68.1,68.0,68.1,68.0,68.3,68.1,68.3,68.3,68.3,68.4,68.4,68.3,68.2,68.4,68.4,68.4,68.4,68.4,68.5,68.3],"full":[8.8,31.0,47.1,54.0,57.5,59.8,61.2,62.2,63.2,63.9,64.8,65.3,65.7,66.0,66.5,66.8,67.0,67.0,67.4,67.3,67.7,67.6,67.8,67.9,73.1,82.3,86.0,87.6,88.7,89.4,89.8,90.2,90.6,90.8,91.1,91.0,91.3,91.3,91.6,91.6,91.7,91.7,91.7,91.8,91.8,91.9,91.9,91.9,91.9,91.9]}},"N2":{"retrain":{"image_only":[9.1,31.0,47.2,54.0,57.5,59.8,61.2,62.3,63.2,63.9,64.8,65.3,65.7,66.0,66.4,66.7,67.0,67.0,67.4,67.4,67.7,67.6,67.9,68.0,9.1,32.9,47.8,54.1,57.3,59.6,61.2,62.2,63.1,63.7,64.4,64.8,65.1,65.6,66.2,66.3,66.6,66.6,66.9,67.0,67.2,67.5,67.6,67.7,67.7,68.0],"full":[8.8,31.0,47.1,54.0,57.5,59.8,61.2,62.2,63.2,63.9,64.8,65.3,65.7,66.0,66.5,66.8,67.0,67.0,67.4,67.3,67.7,67.6,67.8,67.9,15.0,45.8,64.8,73.4,77.6,80.4,82.3,83.2,84.3,85.1,85.6,85.9,86.4,86.7,87.2,87.0,87.2,87.3,87.1,87.4,87.4,87.4,87.4,87.2,87.3,87.3]},"naive":{"image_only":[10.4,31.6,47.9,54.0,57.6,59.9,61.4,62.5,63.2,63.8,64.4,65.1,65.5,65.8,66.3,66.7,67.0,67.1,67.3,67.5,67.6,67.8,67.9,67.9,68.0,67.9,67.9,67.7,68.0,68.1,67.9,68.1,68.1,67.9,68.0,68.2,68.2,68.1,68.2,68.1,68.1,68.0,68.1,68.1,68.2,68.1,68.1,68.2,68.2,68.2],"full":[10.1,31.6,48.0,54.0,57.6,59.9,61.4,62.5,63.2,63.7,64.3,65.0,65.5,65.7,66.3,66.6,66.9,67.0,67.3,67.3,67.5,67.6,67.8,67.7,71.4,77.1,81.1,83.4,85.0,85.7,86.5,87.0,87.3,87.4,87.5,87.6,87.5,87.6,87.5,87.8,87.4,87.6,87.4,87.4,87.3,86.9,87.1,87.0,86.6,86.6]},"ad_extend":{"image_only":[9.1,31.0,47.2,54.0,57.5,59.8,61.2,62.3,63.2,63.9,64.8,65.3,65.7,66.0,66.4,66.7,67.0,67.0,67.4,67.4,67.7,67.6,67.9,68.0,67.9,68.2,68.1,68.2,68.2,68.2,68.3,68.6,68.3,68.5,68.4,68.4,68.6,68.6,68.6,68.7,68.7,68.6,68.6,68.7,68.8,68.8,68.7,68.8,68.7,68.7],"full":[8.8,31.0,47.1,54.0,57.5,59.8,61.2,62.2,63.2,63.9,64.8,65.3,65.7,66.0,66.5,66.8,67.0,67.0,67.4,67.3,67.7,67.6,67.8,67.9,70.8,76.8,80.7,82.8,84.4,85.7,86.3,87.0,87.1,87.7,87.7,88.1,88.3,88.4,88.4,88.3,88.3,88.7,88.5,88.7,88.7,88.6,88.5,88.6,88.6,88.4]}},"N3":{"retrain":{"image_only":[9.1,31.0,47.2,54.0,57.5,59.8,61.2,62.3,63.2,63.9,64.8,65.3,65.7,66.0,66.4,66.7,67.0,67.0,67.4,67.4,67.7,67.6,67.9,68.0,10.0,34.5,48.7,54.2,56.8,58.8,60.3,61.3,61.8,62.7,63.3,64.0,64.2,64.7,65.1,65.4,65.7,66.0,66.1,66.2,66.5,66.7,66.6,66.9,66.9,67.0],"full":[8.8,31.0,47.1,54.0,57.5,59.8,61.2,62.2,63.2,63.9,64.8,65.3,65.7,66.0,66.5,66.8,67.0,67.0,67.4,67.3,67.7,67.6,67.8,67.9,21.4,60.3,80.2,85.0,87.3,88.8,89.6,90.2,90.5,90.9,91.2,91.4,91.6,91.7,91.9,91.9,92.0,92.1,92.2,92.3,92.3,92.4,92.4,92.4,92.4,92.5]},"naive":{"image_only":[10.4,31.6,47.9,54.0,57.6,59.9,61.4,62.5,63.2,63.8,64.4,65.1,65.5,65.8,66.3,66.7,67.0,67.1,67.3,67.5,67.6,67.8,67.9,67.9,67.5,66.7,66.2,66.2,66.0,66.3,66.0,65.6,65.9,65.9,65.9,65.8,65.8,65.8,65.5,65.8,65.8,65.5,65.2,65.2,65.5,65.5,65.3,65.2,65.2,65.3],"full":[10.1,31.6,48.0,54.0,57.6,59.9,61.4,62.5,63.2,63.7,64.3,65.0,65.5,65.7,66.3,66.6,66.9,67.0,67.3,67.3,67.5,67.6,67.8,67.7,75.9,86.3,89.1,90.1,90.7,91.1,91.5,91.6,91.9,92.0,92.0,92.1,92.3,92.3,92.3,92.4,92.4,92.3,92.3,92.4,92.4,92.4,92.4,92.4,92.4,92.3]},"ad_extend":{"image_only":[9.1,31.0,47.2,54.0,57.5,59.8,61.2,62.3,63.2,63.9,64.8,65.3,65.7,66.0,66.4,66.7,67.0,67.0,67.4,67.4,67.7,67.6,67.9,68.0,67.5,67.4,67.5,67.7,67.9,67.7,67.9,67.8,68.0,68.0,68.1,68.0,67.9,68.3,68.3,68.2,68.2,68.1,68.0,68.2,68.1,68.2,68.1,68.1,68.0,68.1],"full":[8.8,31.0,47.1,54.0,57.5,59.8,61.2,62.2,63.2,63.9,64.8,65.3,65.7,66.0,66.5,66.8,67.0,67.0,67.4,67.3,67.7,67.6,67.8,67.9,75.9,85.5,88.1,89.4,90.1,90.5,91.0,91.3,91.6,91.8,91.9,92.0,92.1,92.1,92.3,92.3,92.4,92.4,92.4,92.4,92.5,92.6,92.5,92.5,92.6,92.6]}}};
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N=['PHO','PIZZA','DONUTS','BURGER','ICE CREAM','SUSHI','APPLE PIE','TACOS','CUPCAKES','FRIES'];
+const C=['#ff5d47','#2bb3a3','#ff9eb0','#f2913d','#6fc3e8','#ef4f6b','#e9b23a','#58b368','#d98be0','#ff7f50'];
+const dot=(a,f,r=2.4)=>a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join('');
+const ven=`<g transform="translate(-29 -52)"><path d="M-15 24Q-15 8 0 8T15 24Z" fill="#fff6e3"/><circle r="11" fill="#f3c79c"/><path d="M-12-7Q-17-20-5-18 0-25 6-18 17-20 12-7Z" fill="#fff6e3"/><path d="M-12-9H12v4H-12Z" fill="#ff5d47"/><circle cx="-4" r="1.700"/><circle cx="4" r="1.700"/><path class="hap" d="M-5 4Q0 9 5 4" fill="none" stroke="#7a2d1a" stroke-width="2" stroke-linecap="round"/><path class="sadm" d="M-5 8Q0 3 5 8" fill="none" stroke="#7a2d1a" stroke-width="2" stroke-linecap="round"/></g>`;
+// dishes stand on y=0, about 48 wide
+const F=[
+`<path d="M-26-22H26Q24 0 8 0H-8Q-24 0-26-22Z" fill="#fff6e3"/><path d="M0-22H26Q24 0 8 0H0Z" fill="#e8d6b4"/><ellipse cy="-22" rx="26" ry="7" fill="#c9702e"/><path d="M-16-22q5-5 10 0t10 0 10 0" fill="none" stroke="#fff0c2" stroke-width="3"/>${dot([[-9,-25],[8,-25]],'#58b368',3)}<path d="M10-26 24-44M16-25 31-41" stroke="#7a3d1d" stroke-width="3"/>`,
+`<path d="M-26-36Q0-46 26-36L2 0Z" fill="#ffd36b"/><path d="M-26-36Q0-46 26-36l-3 6Q0-39-23-30Z" fill="#c9702e"/>${dot([[-9,-27],[8,-28],[1,-15]],'#e23c25',4.5)}`,
+`<circle cy="-21" r="21" fill="#d98a4a"/><circle cy="-23" r="19" fill="#ff9eb0"/><circle cy="-21" r="7" fill="#04242b"/>${dot([[-12,-30],[10,-33],[13,-18],[-13,-14],[0,-37]],'#fff6e3')}`,
+`<path d="M-25-24Q-24-44 0-44T25-24Z" fill="#e39a4b"/>${dot([[-10,-34],[2,-38],[12,-32]],'#fff0c2',2)}<path d="M-27-24H27l-6 6-7-5-8 5-7-5-8 5-8-5-7 5Z" fill="#58b368"/><rect x="-25" y="-18" width="50" height="8" rx="4" fill="#6b2f17"/><path d="M-24-9H24Q24 0 16 0H-16Q-24 0-24-9Z" fill="#c97f38"/>`,
+`<path d="M-13-24H13L0 2Z" fill="#d98a4a"/><path d="M-6-24 5-8M6-24-5-8" stroke="#a8622b" stroke-width="2"/><circle cy="-32" r="15" fill="#ff9eb0"/><path d="M0-47a15 15 0 0 1 0 30Z" fill="#f27f95"/><circle cy="-49" r="5" fill="#e23c25"/>`,
+`<rect x="-28" y="-15" width="25" height="15" rx="6" fill="#fff6e3"/><path d="M-30-14Q-16-28-1-14V-9H-30Z" fill="#ff7f50"/><rect x="3" y="-20" width="25" height="20" rx="4" fill="#12343a"/><ellipse cx="15.500" cy="-20" rx="12.500" ry="5" fill="#fff6e3"/><ellipse cx="15.500" cy="-20" rx="5" ry="2.500" fill="#e23c25"/>`,
+`<path d="M-29-14H29L21 0H-21Z" fill="#c9cfd0"/><path d="M-30-14Q0-46 30-14Z" fill="#e39a4b"/><path d="M-18-15-4-30M-6-15 8-29M6-15 17-23M18-15 4-30M6-15-8-29M-6-15-17-23" stroke="#a8622b" stroke-width="3"/>`,
+`<path d="M-26 0A26 27 0 0 1 26 0Z" fill="#f2b84b"/><path d="M-20-16q4-10 10-7t9-6 10 6 11 7l4 6H-24Z" fill="#58b368"/>${dot([[-8,-24],[8,-24]],'#e23c25',4)}<path d="M-26 0A24 21 0 0 1 22 0Z" fill="#ffd36b"/>`,
+`<path d="M-17-20H17L12 0H-12Z" fill="#2bb3a3"/><path d="M-8-20-6 0M8-20 6 0" stroke="#1c8478" stroke-width="3"/><path d="M-21-20Q-22-31-10-31-8-44 0-44T10-31Q22-31 21-20Z" fill="#d98be0"/><circle cy="-46" r="4.500" fill="#e23c25"/>`,
+`${[-16,-9,-2,5,12].map((x,i)=>`<rect x="${x}" y="${-44+i%3*4}" width="6" height="34" fill="${i%2?'#f2b84b':'#ffd36b'}"/>`).join('')}<path d="M-19-27Q0-19 19-27L14 0H-14Z" fill="#e23c25"/>`];
+const stall=(i,lit,x,y,s,cls='')=>{const c=C[i],aw=[0,1,2,3,4,5].map(k=>`<path d="M${-60+k*20}-104h20v20a10 10 0 0 1-20 0Z" fill="${k%2?'#fff6e3':c}"/>`).join('');
+return `<g class="${cls}" transform="translate(${x} ${y}) scale(${s})"><rect x="-52" y="-94" width="104" height="94" fill="#0a2a30"/><rect x="-52" y="-94" width="104" height="70" fill="#ffb35a" opacity=".34" class="gl"/><path d="M-46-94h92l-16 70h-60Z" fill="#ffd98a" opacity=".22"/>${i===4?ven:""}<g transform="translate(${i===4?20:0} -32)">${F[i]}</g><path class="steam" style="animation-delay:-${i*.7}s" d="M-6-84q-6-7 0-14M8-82q-6-7 0-14" fill="none" stroke="#fff6e3" stroke-width="3" stroke-linecap="round"/><rect x="-60" y="-32" width="120" height="32" rx="3" fill="${c}"/><path d="M-60-32H60v7H-60Z" fill="#fff6e3" opacity=".85"/><path d="M-60-8H60v8H-60Z" fill="#000" opacity=".2"/><path d="M-60-104H60L52-116H-52Z" fill="${c}"/>${aw}<path d="M-38-116v-8M38-116v-8" stroke="#02161b" stroke-width="5"/><rect x="-57" y="-156" width="114" height="33" rx="7" fill="#02161b" stroke="#2c6a74" stroke-width="2"/><g class="on" ${lit===null?'':`style="opacity:${lit?1:0}"`}><g class="pop"><rect x="-63" y="-162" width="126" height="45" rx="12" fill="#ffd36b" opacity=".28"/><rect x="-57" y="-156" width="114" height="33" rx="7" fill="#ffd36b"/><text class="sg" y="-133" text-anchor="middle" font-size="${N[i].length>7?15:18}" fill="#10292d">${N[i]}</text></g></g></g>`};
+const lamp=(x,y,r,f)=>`<g transform="translate(${x} ${y})"><g class="sway" style="animation-delay:-${x%7}s"><path d="M0-6v10" stroke="#02161b" stroke-width="2"/><ellipse cy="${r+4}" rx="${r*1.9}" ry="${r*1.8}" fill="${f}" opacity=".16"/><ellipse cy="${r+4}" rx="${r}" ry="${r*.88}" fill="${f}"/><path d="M0 ${4+r*.12}a${r*.45} ${r*.88} 0 0 0 0 ${r*1.76}M0 ${4+r*.12}a${r*.45} ${r*.88} 0 0 1 0 ${r*1.76}" fill="none" stroke="#7d1c0e" opacity=".5" stroke-width="1.5"/><path d="M0 ${r*1.9+3}v${r*.7}" stroke="#ffd36b" stroke-width="3"/></g></g>`;
+
+/* sparks */
+const fx=$('fx'),fc=fx.getContext('2d');let sp=[],fr=0;
+const sparks=(x,y,n,big)=>{if(calm)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(big?9:5)*Math.random()+1.5;sp.push({x,y,u:Math.cos(a)*v,v:Math.sin(a)*v-(big?7:2),l:1,s:3+Math.random()*(big?7:4),r:Math.random()*6,c:C[i%C.length]})}if(!fr)fr=requestAnimationFrame(fall)};
+const fall=()=>{fx.width=innerWidth;fx.height=innerHeight;sp=sp.filter(p=>p.l>0&&p.y<innerHeight+30);for(const p of sp){p.x+=p.u;p.y+=p.v;p.v+=.24;p.u*=.985;p.r+=.14;p.l-=.009;fc.save();fc.globalAlpha=Math.min(1,p.l*2.4);fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s,-p.s/2.6,p.s*2,p.s/1.3);fc.restore()}fr=sp.length?requestAnimationFrame(fall):0};
+
+/* sound: everything is synthesised here except the seller's voice; silent until a tap */
+let ac=null,bus,mus,snd=false,talking=false,here='hero';
+const boot=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=.5;bus.connect(ac.destination);mus=ac.createGain();mus.gain.value=0;mus.connect(bus);
+const dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=.33;fb.gain.value=.36;lp.frequency.value=1900;mus.dl=dl;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(mus);
+const n=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=n.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=b*.985+(Math.random()*2-1)*.05;d[i]=b*(1+.5*Math.sin(i/ac.sampleRate*6.283*.75))}for(let i=0;i<4000;i++){const k=i/4000;d[i]=d[i]*k+d[d.length-4000+i]*(1-k)}
+const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=n;s.loop=true;s.loopEnd=(d.length-4000)/ac.sampleRate;f.type='bandpass';f.frequency.value=520;f.Q.value=.5;g.gain.value=.5;s.connect(f);f.connect(g);g.connect(mus);s.start()}if(ac.state==='suspended')ac.resume()};
+const note=(f,t,l,v,ty,o)=>{const a=ac.createOscillator(),g=ac.createGain();a.type=ty||'triangle';a.frequency.setValueAtTime(f,t);if(o)a.frequency.exponentialRampToValueAtTime(o,t+l);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+l);a.connect(g);a.start(t);a.stop(t+l+.05);return g};
+const sfx=k=>{if(!snd||!ac)return;const t=ac.currentTime,p=(...a)=>note(...a).connect(bus);({ding:()=>{p(1175,t,.5,.16);p(1760,t+.07,.7,.12)},off:()=>p(420,t,.16,.12,'triangle',260),no:()=>{p(180,t,.16,.16,'sawtooth',150);p(150,t+.17,.24,.16,'sawtooth',110)},puff:()=>p(300,t,.5,.09,'sine',900),ok:()=>{p(784,t,.18,.14);p(1175,t+.09,.3,.14)},crash:()=>{p(320,t,1.1,.3,'sawtooth',38);p(110,t+.05,1,.34,'sine',30);[0,.06,.13,.21].forEach((d,i)=>p(2100-i*330,t+d,.24,.07,'square',600))},win:()=>[523,659,784,1047,1319].forEach((f,i)=>p(f,t+i*.1,.55,.13))})[k]?.()};
+// market tune: a slow random walk on a pentatonic scale; the chapter sets the mood
+const MD={night:[[220,261.6,293.7,329.6,392,440,523.3,587.3],[110,87.3,130.8,98],.29],low:[[146.8,174.6,196,220,261.6,293.7],[73.4,69.3,87.3,65.4],.4],day:[[261.6,293.7,329.6,392,440,523.3,587.3,659.3],[130.8,110,87.3,98],.24]};let bt=0,nx=0,wk=3;
+setInterval(()=>{if(!snd||!ac||document.hidden)return;const [sc,ba,d]=MD[here==='drop'||here==='leak'?'low':here==='end'||here==='rep'?'day':'night'];if(nx<ac.currentTime)nx=ac.currentTime+.05;while(nx<ac.currentTime+.4){const q=ba[(bt/8|0)%4];if(bt%8===0)note(q,nx,d*7,.2,'sine').connect(mus);if(bt%8===4)note(q*1.5,nx,d*3,.09,'sine').connect(mus);if(Math.random()<(bt%2?.42:.78)){wk=Math.max(0,Math.min(sc.length-1,wk+(Math.random()*5|0)-2));const g=note(sc[wk],nx,.62,.13);g.connect(mus);g.connect(mus.dl)}bt++;nx+=d}},120);
+const duck=()=>{if(ac)mus.gain.setTargetAtTime(snd?(talking?.22:.85):0,ac.currentTime,.25)};
+$('snd').onclick=()=>{snd=!snd;if(snd)boot();$('snd').textContent='Music: '+(snd?'on':'off');$('snd').setAttribute('aria-pressed',snd);duck();if(snd)sfx('win')};
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+
+/* the seller: recorded clips with captions; he only speaks after a tap */
+const VO={"hero": {"d": 11.06, "c": [[0.0, "Evening! I'm the one selling ice cream."], [3.22, "See the dark sign above my stall? Keep an eye on it."], [6.91, "Scroll down, and I'll tell you how a whole market nearly left me behind."]]}, "problem": {"d": 9.48, "c": [[0.0, "We all share one model here."], [2.1, "We never swap photos. We only swap what we learned."], [5.83, "It worked nicely, until some of my neighbours got signs."]]}, "before": {"d": 13.61, "c": [[0.0, "People had thought about missing signs before."], [2.93, "Signs that never come. Signs that flicker. Newcomers with signs."], [7.95, "But look at the last row of the last picture. That's me. Nobody had checked on me."]]}, "turn": {"d": 7.84, "c": [[0.0, "The team had a clever plan. Then their own data said no."], [4.05, "I like that part. It's how they ended up asking about me."]]}, "how": {"d": 7.31, "c": [[0.0, "Three promises, that's all I asked for."], [2.67, "Don't shake the model. Don't forget photos. And don't let guesses vote."]]}, "market": {"d": 8.28, "c": [[0.0, "This is the real thing. Pick Retrain and press Play."], [4.02, "Watch my number at round twenty-five. I'll try not to look."]]}, "drop": {"d": 9.8, "c": [[0.0, "Ouch!"], [1.12, "Sixty-eight percent. Then somebody said, let's just start again. And I was down to thirty-three."], [7.59, "I never even asked for a sign."]]}, "leak": {"d": 11.81, "c": [[0.0, "This one is sneaky. Nobody broke anything."], [3.4, "The model simply got used to reading signs, and the signs were giving the answer away."], [8.22, "Think you would do better? Play the game, and we'll see."]]}, "nat": {"d": 9.62, "c": [[0.0, "Remember the plan that failed? Here's the funny part."], [3.54, "Stalls like mine were already teaching the model to manage with photos alone."], [8.36, "You're welcome."]]}, "end": {"d": 11.06, "c": [[0.0, "So here I am. Still no sign."], [2.96, "But with AD-extend, I finished at sixty-eight point one. Right where I started."], [7.89, "The sun's up. Ice cream, anyone?"]]}};
+$('face').innerHTML=`<svg viewBox="-24 -29 48 48"><path d="M-22 24Q-22 9 0 9T22 24Z" fill="#fff6e3"/><path d="M-6 9 0 16 6 9Z" fill="#ff5d47"/><circle r="13" fill="#f3c79c"/><circle cx="-8" cy="3.500" r="2.400" fill="#f09a86"/><circle cx="8" cy="3.500" r="2.400" fill="#f09a86"/><path d="M-14-8Q-20-23-6-21 0-29 7-21 20-23 14-8Z" fill="#fff6e3"/><path d="M-14-10H14v4.500H-14Z" fill="#ff5d47"/><circle cx="-4.500" cy="-1" r="1.700"/><circle cx="4.500" cy="-1" r="1.700"/><g class="rest"><path class="hap" d="M-5 5Q0 10 5 5" fill="none" stroke="#7a2d1a" stroke-width="2" stroke-linecap="round"/><path class="sadm" d="M-5 8.500Q0 4 5 8.500" fill="none" stroke="#7a2d1a" stroke-width="2" stroke-linecap="round"/></g><ellipse class="mo" cy="6.500" rx="4.200" ry="3.200" fill="#7a2d1a" style="display:none"/></svg>`;
+const au=new Audio();au.preload='none';let tm=0,story=false,mf=0,vk='hero';const mo=$('face').querySelector('.mo'),rest=$('face').querySelector('.rest'),bub=$('say2');
+const tell=x=>{if(talking)return;clearTimeout(tm);bub.textContent=x;bub.classList.remove('hid');tm=setTimeout(()=>bub.classList.add('hid'),4200)};
+const hush=()=>{talking=false;$('kem').classList.remove('on');mo.style.display='none';rest.style.display='';cancelAnimationFrame(mf);duck();clearTimeout(tm);tm=setTimeout(()=>bub.classList.add('hid'),1800)};
+const lips=()=>{if(!talking)return;const t=au.currentTime,c=VO[vk].c;let x=c[0][1];for(const q of c)if(t>=q[0]-.05)x=q[1];if(bub.textContent!==x)bub.textContent=x;mo.style.transform=`scaleY(${(.35+.75*Math.abs(Math.sin(t*13)*Math.sin(t*5.3+1))).toFixed(2)})`;mf=requestAnimationFrame(lips)};
+const speak=k=>{if(!VO[k])return;clearTimeout(tm);vk=k;au.src='voice/'+k+'.mp3';bub.textContent=VO[k].c[0][1];bub.classList.remove('hid');au.play().then(()=>{if(vk!==k)return;talking=true;$('kem').classList.add('on');mo.style.display='';rest.style.display='none';duck();cancelAnimationFrame(mf);lips()}).catch(()=>{if(vk!==k)return;talking=false;bub.textContent=VO[k].c.map(c=>c[1]).join(' ')})};
+au.onended=hush;$('face').onclick=()=>{if(talking){story=false;au.pause();hush();bub.textContent='I will be quiet. Tap me if you miss me.';return}story=true;speak(VO[here]?here:here==='play'?'leak':'end')};
+{let w=0;const ob=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting&&x.target.id!==here){here=x.target.id;$('kem').classList.toggle('sad',here==='drop'||here==='leak');clearTimeout(w);if(story)w=setTimeout(()=>speak(here),700)}}),{rootMargin:'-50% 0px -49% 0px'});['hero','problem','before','turn','how','market','drop','leak','play','nat','end','rep'].forEach(i=>ob.observe($(i)))}
+tm=setTimeout(()=>{if(!talking)bub.classList.add('hid')},9000);
+
+/* hero */
+{let h='';let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
+for(let i=0;i<60;i++)h+=`<circle class="${i%3?'':'tw'}" style="animation-delay:-${i%5}s" cx="${R()*1400|0}" cy="${R()*210|0}" r="${(.7+R()*1.5).toFixed(1)}" fill="#fff6e3" opacity=".8"/>`;
+const sky=(y,f,w,m)=>{let p=`M0 560V${y}`;for(let x=0;x<1400;x+=w){const t=y-R()*m;p+=`V${t|0}h${w*.45|0}l${w*.1|0}-${R()*24|0}l${w*.1|0} ${R()*24|0}H${x+w}`}return `<path d="${p}V560Z" fill="${f}"/>`};
+h+=`<g class="lay" data-p="6"><circle cx="1140" cy="86" r="58" fill="#ffe9ad"/><circle cx="1122" cy="76" r="9" fill="#f3d48a"/><circle cx="1158" cy="104" r="13" fill="#f3d48a"/><circle cx="1160" cy="66" r="6" fill="#f3d48a"/></g>`;
+h+=`<g class="lay" data-p="10">${sky(300,'#1b7680',90,90)}</g><g class="lay" data-p="16">${sky(350,'#0e545f',120,100)}`;for(let i=0;i<46;i++)h+=`<rect x="${R()*1400|0}" y="${335+R()*80|0}" width="7" height="10" fill="#ffd36b" opacity="${(.3+R()*.6).toFixed(2)}"/>`;
+h+=`</g><path d="M0 462H1400V560H0Z" fill="#04242b"/><path d="M0 462H1400v7H0Z" fill="#1b7680"/>`;
+const line=(y,d,n,o,f)=>{let g=`<path d="M0 ${y}${[0,1,2,3].map(k=>`q175 ${d*2} 350 0`).join('')}" fill="none" stroke="#02161b" stroke-width="2.5"/>`;for(let k=0;k<n;k++){const x=(k+.5)*1400/n,u=x%350/350;g+=lamp(x,y+4*d*u*(1-u),o+(k%3)*3,f[k%f.length])}return g};
+h+=`<g class="lay" data-p="22">${line(205,24,16,11,['#ff5d47','#ffd36b','#ff9eb0'])}</g>`;
+const st=[[8,0],[0,1],[6,0],[1,1],[3,1],[4,0],[5,1]].map(([i,l],k)=>`<g class="hs" data-i="${i}" data-l="${l}">${stall(i,l,110+k*197,466,1.36)}</g>`).join('');
+h+=`<g transform="translate(0 932) scale(1 -1)" opacity=".2">${st}</g><g class="lay" data-p="30">${st}</g>`;
+h+=[0,1,2,3,4,5,6,7].map(k=>`<ellipse cx="${90+k*180}" cy="${505+k%3*16}" rx="70" ry="3.500" fill="${k%2?'#ffd36b':'#ff5d47'}" opacity=".22"/>`).join('');
+$('scene').innerHTML=h;
+const L=[...document.querySelectorAll('.lay')];
+if(!calm&&matchMedia('(hover:hover)').matches)$('hero').addEventListener('pointermove',e=>{const r=$('hero').getBoundingClientRect(),u=e.clientX/r.width-.5;L.forEach(g=>g.style.transform=`translateX(${-u*g.dataset.p}px)`);$('glow').style.transform=`translate(${e.clientX-r.left}px,${e.clientY-r.top}px)`});
+/* sky lanterns */
+const cv=$('sky'),x=cv.getContext('2d');let W,H,P=[],seen=true;
+const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);P=Array.from({length:Math.min(34,W/34|0)},(_,i)=>({x:Math.random()*W,y:Math.random()*H,z:.35+Math.random()*.9,p:Math.random()*6,c:i%4?'255,150,70':'255,211,107'}));if(calm)draw(0)};
+const draw=t=>{x.clearRect(0,0,W,H);for(const a of P){const q=a.x+Math.sin(t/2600+a.p)*16,w=8*a.z,h=11*a.z,o=(.35+.55*a.z)*(.82+.18*Math.sin(t/300+a.p));x.fillStyle=`rgba(${a.c},${o*.16})`;x.beginPath();x.arc(q,a.y,w*2.6,0,7);x.fill();x.fillStyle=`rgba(${a.c},${o})`;x.beginPath();x.moveTo(q-w*.7,a.y+h);x.quadraticCurveTo(q-w*1.3,a.y-h,q,a.y-h);x.quadraticCurveTo(q+w*1.3,a.y-h,q+w*.7,a.y+h);x.fill()}};
+new ResizeObserver(fit).observe(cv);
+const lanterns=n=>{for(let k=0;k<n;k++)P.push({x:Math.random()*W,y:H*(.55+Math.random()*.4),z:.5+Math.random()*.9,p:Math.random()*6,c:k%3?'255,150,70':'255,211,107'});if(calm)draw(0)};
+const toys=[...document.querySelectorAll('#scene .lay .hs')];
+toys.forEach(g=>{const i=+g.dataset.i,ice=i===4;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',ice?'Ice cream stall, its sign will not light':'Switch the '+N[i]+' sign');
+const hit=e=>{e.stopPropagation();if(ice){g.classList.remove('nope');void g.getBoundingClientRect();g.classList.add('nope','sad');sfx('no');tell('Not me, remember? I never get a sign.');setTimeout(()=>g.classList.remove('sad'),2500);return}
+const l=g.dataset.l==='1'?0:1;g.dataset.l=l;g.querySelector('.on').style.opacity=l;sfx(l?'ding':'off');if(!l)return;const b=g.getBoundingClientRect();sparks(b.left+b.width/2,b.top+18,14);
+if(toys.every(q=>+q.dataset.i===4||q.dataset.l==='1')){sfx('win');lanterns(26);tell('Everybody has one now. Well, almost everybody.')}};
+g.addEventListener('click',hit);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(e)}})});
+$('hero').addEventListener('click',e=>{if(e.target.closest('a,button'))return;const b=cv.getBoundingClientRect();if(P.length<140)P.push({x:e.clientX-b.left,y:e.clientY-b.top,z:.8+Math.random()*.6,p:Math.random()*6,c:Math.random()<.5?'255,150,70':'255,158,176'});sfx('puff');if(calm)draw(0)});new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen&&!calm)requestAnimationFrame(fly)}).observe($('hero'));
+let lt=0;const fly=t=>{if(!seen)return;const d=Math.min(50,t-lt);if(d<1)return requestAnimationFrame(fly);lt=t;for(const a of P){a.y-=d*.016*a.z;if(a.y<-30){a.y=H+20;a.x=Math.random()*W}}draw(t);requestAnimationFrame(fly)}}
+
+const dishes='pho,pizza,donuts,hamburger,ice cream,sushi,apple pie,tacos,cup cakes,french fries,ramen,bibimbap,paella,falafel,waffles,pancakes,dumplings,spring rolls,tiramisu,hot dog,hummus,churros,pad thai,oysters'.split(',');
+$('mq').innerHTML=(dishes.map(d=>d.toUpperCase()+'<i>●</i>').join('')).repeat(2);
+
+/* the problem */
+{const P=[[1,112,218,1],[4,320,172,0],[3,528,218,1],[0,122,606,1],[5,518,606,0]],c=[320,390];
+$('ps').innerHTML=P.map(([i,x,y])=>`<path d="M${x} ${y-50}L${c}" stroke="#2c7c87" stroke-width="2.500" stroke-dasharray="2 9" stroke-linecap="round"/>`).join('')+`<g class="hub" transform="translate(${c})"><circle r="70" fill="#06323a" stroke="#2c7c87" stroke-width="3"/><path d="M-40-14H40V20Q40 36 24 36H-24Q-40 36-40 20Z" fill="#ff5d47"/><path d="M4-14H40V20Q40 36 24 36H4Z" fill="#d94430"/><rect x="-46" y="-22" width="92" height="11" rx="5.500" fill="#fff6e3"/><path class="steam" d="M-14-30q-7-8 0-17M14-30q-7-8 0-17" fill="none" stroke="#fff6e3" stroke-width="4" stroke-linecap="round"/></g>`+
+P.map(([i,x,y,t])=>`<g class="${i===4?'ice':''}">${stall(i,false,x,y,1.06)}${t?`<g class="sg2"><g transform="translate(${x} ${y}) scale(1.060)"><rect x="-63" y="-162" width="126" height="45" rx="12" fill="#ffd36b" opacity=".3"/><rect x="-57" y="-156" width="114" height="33" rx="7" fill="#ffd36b"/><text class="sg" y="-133" text-anchor="middle" font-size="18" fill="#10292d">${N[i]}</text></g></g>`:''}<g class="lk" transform="translate(${x+44} ${y-46})"><circle r="21" fill="#ffd36b"/><rect x="-10" y="-4" width="20" height="15" rx="3" fill="#10292d"/><path d="M-6-4v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#10292d" stroke-width="3.500"/></g></g>`).join('')+
+P.map(([i,x,y,t])=>`<circle class="pk" data-x="${x}" data-y="${y-50}" r="9" fill="#ff9eb0" cx="${x}" cy="${y-50}"/>${t?`<circle class="pk tpk" data-x="${x}" data-y="${y-50}" data-t="1" r="8" fill="#ffd36b" cx="${x}" cy="${y-50}"/>`:''}`).join('')+`<g class="ask" transform="translate(402 58)"><circle r="30" fill="#ff5d47"/><path d="M-26 12-40 34-8 27Z" fill="#ff5d47"/><text class="sg" y="13" text-anchor="middle" font-size="36" fill="#fff6e3">?</text></g>`;
+const ob=new IntersectionObserver(e=>e.forEach(a=>{if(a.isIntersecting){$('ps').dataset.s=a.target.dataset.n;$('ps').querySelector('.ice').classList.toggle('sad',a.target.dataset.n==='4')}}),{rootMargin:'-55% 0px -44% 0px'});document.querySelectorAll('.step').forEach(a=>ob.observe(a));
+if(window.gsap&&!calm)$('ps').querySelectorAll('.pk').forEach(a=>gsap.to(a,{attr:{cx:c[0],cy:c[1]},duration:1.5,ease:'power2.inOut',repeat:-1,yoyo:true,repeatDelay:.25,delay:a.dataset.t?.22:0}))}
+
+/* earlier work: each row is a client, 12 time slots, the last 3 after training */
+{const row=f=>Array.from({length:12},(_,i)=>`<i class="${f(i)}"></i>`).join(''),y=()=>'y',o=()=>'';
+const W=[['Signs that never come','Fixed from start to finish. The work here is to fill or bridge the gap.','PmcmFL, Fed-PRIME, CreamFL',[y,y,o,o]],['Signs that flicker','A sensor fails, then works again. Nothing new ever appears.','MMO-FL',[i=>i%5===3?'':'y',i=>i===5||i===6?'':'y',i=>i%4===1?'':'y',i=>i>7&&i<10?'':'y']],['A newcomer with a sign','A new client with a new modality joins once training is over.','Wagner et al., 2025',[o,o,o,i=>i<9?'n':'y']],['Signs after closing time','A trained model is adapted to a new sensor afterwards.','FedHKD',[i=>i<9?'':'y',i=>i<9?'':'y',o,o]]];
+$('lit').innerHTML=W.map(([a,b,c,d])=>`<div><div class="sky2"><div class="g">${d.map(row).join('')}</div><div class="tl"><span>Training</span><span>After</span></div></div><h3>${a}</h3><p>${b}</p><p class="who2">${c}</p></div>`).join('');
+$('ol').innerHTML=[['Pizza',i=>i<6?'':'y'],['Burger',i=>i<6?'':'y'],['Tacos',o],['Ice cream',o]].map(([a,f])=>`<b>${a}</b><div class="g">${row(f)}</div>`).join('')}
+
+/* market */
+const M={retrain:['Retrain','#ff5d47'],naive:['Naive','#ffd36b'],ad_extend:['AD-extend','#86dcc8']},Q={N2:['20%',2],N1:['50%',5],N3:['80%',8]};
+const ord=[1,8,3,5,6,0,9,2,4,7];// order in which stalls receive signs
+let me='retrain',ra='N1',t=25,on=false,small=null,pos=[],els=[],pk=[];
+$('ms').innerHTML=Object.entries(M).map(([k,v])=>`<button id="m-${k}" data-m="${k}" style="--c:${v[1]}">${v[0]}</button>`).join('');
+$('rs').innerHTML=Object.entries(Q).map(([k,v])=>`<button id="r-${k}" data-r="${k}">${v[0]}</button>`).join('');
+const build=()=>{const w=$('ring').clientWidth<620;if(w===small)return;small=w;const cx=w?210:500,cy=w?430:300,S=w?.86:.92;$('ring').setAttribute('viewBox',w?'0 0 420 880':'0 0 1000 600');
+pos=N.map((_,i)=>w?[i<5?76:344,152+(i%5)*172]:[100+(i%5)*200,i<5?168:556]);
+$('ring').innerHTML=pos.map(([x,y])=>`<path d="M${x} ${y-50}L${cx} ${cy}" stroke="#2c7c87" stroke-width="2" stroke-dasharray="2 8"/>`).join('')+
+`<g transform="translate(${cx} ${cy})"><circle r="${w?56:74}" fill="#04242b" stroke="#2c7c87" stroke-width="3"/><g transform="scale(${w?.76:1})"><path d="M-40-14H40V20Q40 36 24 36H-24Q-40 36-40 20Z" fill="#ff5d47"/><path d="M4-14H40V20Q40 36 24 36H4Z" fill="#d94430"/><rect x="-46" y="-22" width="92" height="11" rx="5.500" fill="#fff6e3"/><path d="M-46 0h-10v12h10M46 0h10v12H46" fill="none" stroke="#fff6e3" stroke-width="6"/><path class="steam" d="M-16-30q-7-8 0-17M2-30q-7-8 0-17M20-30q-7-8 0-17" fill="none" stroke="#fff6e3" stroke-width="4" stroke-linecap="round"/></g></g><text x="${cx}" y="${cy+(w?80:98)}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff6e3">Shared kitchen</text>`+
+pos.map(([x,y],i)=>`<g class="st">${stall(i,null,x,y,S)}</g><text class="sg" x="${x}" y="${y+25}" text-anchor="middle" font-size="21" fill="#fff6e3"></text>`).join('')+N.map(()=>`<circle r="8" fill="#ff9eb0"/><circle r="7" fill="#ffd36b"/>`).join('');
+els=[...$('ring').querySelectorAll('.st')].map(g=>[g,g.nextElementSibling]);const c=[...$('ring').children].slice(-20);pk=N.map((_,i)=>[c[i*2],c[i*2+1]]);pk.c=[cx,cy];show()};
+const show=()=>{const r=Math.min(50,Math.floor(t)),a=D[ra][me],img=a.image_only[r-1],full=a.full[r-1],n=Q[ra][1],lit=r>=25;
+els.forEach(([g,l],i)=>{const has=lit&&ord.indexOf(i)<n,v=has?full:img;g.classList.toggle('lit',has);g.classList.toggle('sad',v<60);g.style.opacity=.34+.66*Math.min(1,v/68);l.textContent=v.toFixed(1)+'%';l.setAttribute('fill',has?'#ffd36b':'#fff6e3')});
+const f=t-Math.floor(t);pk.forEach(([p,q],i)=>{const [x,y0]=pos[i],y=y0-50,k=f<.5?f*2:2-f*2,vis=on&&k>.04;for(const[e,o]of[[p,0],[q,.09]]){const z=Math.max(0,Math.min(1,k-(f<.5?o:-o)));e.setAttribute('cx',x+(pk.c[0]-x)*z);e.setAttribute('cy',y+(pk.c[1]-y)*z)}p.style.opacity=vis?1:0;q.style.opacity=vis&&lit&&ord.indexOf(i)<n?1:0});
+if(on&&r===25&&show.r===24){if(me==='retrain'){sfx('crash');const g=document.querySelector('.stage');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}else sfx('ding');els.forEach(([g],i)=>{if(ord.indexOf(i)<n){const b=g.getBoundingClientRect();sparks(b.left+b.width/2,b.top+12,9)}})}
+if(r!==show.r||show.k!==me+ra){show.r=r;show.k=me+ra;$('t').value=r;$('rnd').textContent='Round '+r;
+$('say').textContent=r<25?`All ten stalls have photos only. The shared model reaches ${img.toFixed(1)}% on photos.`:r===25?{retrain:`Signs light up at ${n} stalls and the kitchen starts again from random weights. Photo-only accuracy crashes to ${img.toFixed(1)}%.`,naive:`Signs light up at ${n} stalls. The model is kept, so photo-only accuracy stays at ${img.toFixed(1)}%.`,ad_extend:`Signs light up at ${n} stalls. The new branch starts by changing nothing, so photo-only accuracy stays at ${img.toFixed(1)}%.`}[me]:r<50?`The ${n} stalls with signs now get ${full.toFixed(1)}%. The ${10-n} photo-only stalls get ${img.toFixed(1)}%, against ${a.image_only[23].toFixed(1)}% just before the signs came.`:`Final round: photo-only stalls end at ${img.toFixed(1)}%, stalls with signs at ${full.toFixed(1)}%.`;
+document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===me));document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===ra));chart();
+$('fin').innerHTML=Object.entries(M).map(([k,v])=>{const z=D[ra][k].image_only[49];return `<div><strong>${v[0]}</strong><span style="width:${z}%;background:${v[1]}"></span><b>${z.toFixed(1)}%</b></div>`}).join('');
+$('fn').textContent=ra==='N2'?'With both inputs the seeds vary by 1.2 to 1.6 points here, so we call that comparison a tie.':ra==='N3'?'Only 2 of 10 stalls still train on photos alone, and Naive slowly forgets them.':'Retrain and Naive end within 0.2 points of each other; AD-extend is about 1 point higher.'}};
+const chart=()=>{const s=$('ch'),w=s.clientWidth,h=300,l=40,b=30,X=r=>l+(r-1)/49*(w-l-14),Y=v=>h-b-v/80*(h-b-12);if(!w)return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+let g=[0,20,40,60,80].map(v=>`<path d="M${l} ${Y(v)}H${w}" stroke="#ffffff22"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="#cfe3e0">${v}</text>`).join('')+[1,25,50].map(r=>`<text x="${X(r)}" y="${h-7}" text-anchor="${r===50?'end':'middle'}" font-size="13" fill="#cfe3e0">${r===1?'1':r===25?'25, signs arrive':'50'}</text>`).join('')+`<path d="M${X(25)} 8V${h-b}" stroke="#ffd36b" stroke-dasharray="3 5"/>`;
+for(const k of[...Object.keys(M).filter(k=>k!==me),me])g+=`<path d="M${D[ra][k].image_only.map((v,i)=>`${X(i+1).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}" fill="none" stroke="${M[k][1]}" stroke-width="${k===me?5:2}" opacity="${k===me?1:.5}" stroke-linejoin="round"/>`;
+const r=Math.min(50,Math.floor(t)),v=D[ra][me].image_only[r-1],e=r>38;g+=`<circle cx="${X(r)}" cy="${Y(v)}" r="9" fill="${M[me][1]}" stroke="#06323a" stroke-width="3"/><text x="${X(r)+(e?-4:14)}" y="${v>55?Y(v)+34:Y(v)+6}" text-anchor="${e?'end':'start'}" font-size="16" font-weight="700" fill="#fff6e3">${M[me][0]} ${v.toFixed(1)}%</text>`;s.innerHTML=g};
+let pt=0;const tick=n=>{if(!on)return;const d=Math.min(60,n-pt);pt=n;const r=Math.floor(t);t+=d/(r>=22&&r<29?900:260);if(t>=50){t=50;on=false;$('go').textContent='Play again'}show();if(on)requestAnimationFrame(tick)};
+const play=v=>{on=v;$('go').textContent=v?'Pause':'Play';if(v){if(t>=50)t=1;pt=performance.now();requestAnimationFrame(tick)}else{t=Math.floor(t);show()}};
+$('go').onclick=()=>play(!on);$('t').oninput=e=>{on=false;$('go').textContent='Play';t=+e.target.value;show()};
+$('ms').onclick=e=>{const b=e.target.closest('button');if(b){me=b.dataset.m;show()}};$('rs').onclick=e=>{const b=e.target.closest('button');if(b){ra=b.dataset.r;show()}};
+const ro=new ResizeObserver(()=>{build();chart()});ro.observe($('ring'));build();
+if(!calm){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();if(show.r===25&&!on){t=20;play(true)}}},{threshold:.6});io.observe($('ring'))}
+
+/* model */
+{const box=(x,y,w,h,f,a,b,c='#10292d')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${f}"/><text x="${x+w/2}" y="${y+h/2+(b?-3:6)}" text-anchor="middle" font-size="17" font-weight="700" fill="${c}">${a}</text>${b?`<text x="${x+w/2}" y="${y+h/2+19}" text-anchor="middle" font-size="14" fill="${c}">${b}</text>`:''}`;
+const ar=(d,c='#10292d')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="5" class="dash"/>`;
+const lane=(y,n,ic)=>ar(`M130 ${y}H200`)+ar(`M330 ${y}H400`)+ar(`M590 ${y}H640`)+ar(`M690 ${y}Q740 ${y} 770 ${y<190?170:220}`)+ic+box(200,y-42,130,84,'#bfe6f5','CLIP','frozen')+`<path d="M400 ${y-52}L480 ${y-14}V${y+14}L400 ${y+52}Z" fill="#ff5d47"/><path d="M590 ${y-52}L510 ${y-14}V${y+14}L590 ${y+52}Z" fill="#ff5d47"/><rect x="480" y="${y-14}" width="30" height="28" fill="#c5301c"/><text x="495" y="${y+76}" text-anchor="middle" font-size="15" font-weight="700" fill="#10292d">${n} adapter, 512 → 64 → 512</text><path d="M362 ${y}V${y-74}H616V${y}" fill="none" stroke="#10292d" stroke-width="3" stroke-dasharray="7 6"/><text x="495" y="${y-80}" text-anchor="middle" font-size="14" fill="#10292d">input added back</text><circle cx="665" cy="${y}" r="25" fill="#10292d"/><text class="sg bit" x="665" y="${y+8}" text-anchor="middle" font-size="22" fill="#ffd36b">1</text>`;
+$('flow').innerHTML=lane(98,'Photo',`<rect x="22" y="48" width="108" height="100" rx="10" fill="#fff6e3"/><rect x="31" y="57" width="90" height="72" fill="#14707a"/><g transform="translate(76 122) scale(1.25)">${F[6]}</g>`)+`<g id="tx">${lane(290,'Text',`<rect x="14" y="262" width="118" height="56" rx="10" fill="#10292d"/><text class="sg" x="73" y="297" text-anchor="middle" font-size="17" fill="#ffd36b">APPLE PIE</text>`)}</g>`+box(770,140,130,110,'#ffb3bf','Fusion','256 units')+ar('M900 195H950')+box(950,140,134,110,'#fff6e3','Classifier','101 dishes');
+const T=[['Rounds 1 to 24','No stall has text. The text input is multiplied by a mask of 0, so the text adapter gets no gradient, nobody uploads it, and it stays exactly as it was initialised.'],['Round 25','Signs arrive at some stalls and their text mask turns to 1. The adapter computes x + W_up · ReLU(W_down · x). In AD-extend W_up starts at 0, so the first output is just x. How this adapter was initialised decides how hard the model is shaken.'],['Rounds 26 to 50','Stalls with signs train and upload the text adapter; the kitchen averages it over those stalls only, weighted by their number of samples. Photo-only stalls keep training everything else. Dropout keeps reminding the model to work from one input.']];
+$('ph').innerHTML=T.map((a,i)=>`<button id="p-${i}">${a[0]}</button>`).join('');
+const set=i=>{$('tx').style.opacity=i?1:.28;document.querySelectorAll('.bit')[1].textContent=i?1:0;$('phs').textContent=T[i][1];[...$('ph').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};
+$('ph').onclick=e=>{const i=[...$('ph').children].indexOf(e.target);if(i>=0)set(i)};set(1)}
+
+/* the stall after a restart, and the sunrise */
+$('hurt').innerHTML=`<svg class="sad" viewBox="-76 -170 152 176" role="img" aria-label="The ice cream stall, its owner worried"><rect x="-76" y="-170" width="152" height="176" rx="26" fill="#04242b"/>${stall(4,false,0,-8,.96)}</svg>`;
+{const ic=[`<circle r="44" fill="#ff5d47"/><path d="M-20-6a22 22 0 1 1 2 20M-20-22v17h17" fill="none" stroke="#fff6e3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-32-32 32 32" stroke="#04242b" stroke-width="9" stroke-linecap="round"/>`,`<circle r="44" fill="#ffd36b"/><path d="M-28 16Q-14 16-8 0T10-18H28" fill="none" stroke="#10292d" stroke-width="7" stroke-linecap="round"/><circle cx="-28" cy="16" r="8" fill="#10292d"/>`,`<circle r="44" fill="#86dcc8"/><path d="M-30 2Q0-28 30 2 0 30-30 2Z" fill="#fff6e3"/><circle cy="1" r="10" fill="#10292d"/><path d="M-30-26 30 28" stroke="#10292d" stroke-width="7" stroke-linecap="round"/>`];
+$('do').innerHTML=[['Do not start over','A restart cost photo-only clients about half of their performance, one round later, on both datasets.'],['Let the new part start silent','Begin the new branch at zero, so that on its first day the model gives the same answers as before.'],['Keep practising without it','Hide a modality at random while the new one spreads. It costs at most a few rounds and protects those who do not have it.']].map(([a,b],i)=>`<div><svg viewBox="-46 -46 92 92" aria-hidden="true">${ic[i]}</svg><h3>${a}</h3><p>${b}</p></div>`).join('');
+const hill=(y,f,a)=>`<path d="M0 560V${y}Q175 ${y-a} 350 ${y}T700 ${y}T1050 ${y}T1400 ${y}V560Z" fill="${f}"/>`;
+$('dawn').innerHTML=`<g id="sun"><circle cx="700" cy="250" r="230" fill="#fff0c2" opacity=".28"/><circle cx="700" cy="250" r="160" fill="#fff0c2" opacity=".4"/><circle cx="700" cy="250" r="104" fill="#fff6d8"/></g>${[[170,120,1],[1010,110,1.2],[1230,190,.8],[420,200,.7]].map(([x,y,k])=>`<g class="cl" transform="translate(${x} ${y}) scale(${k})"><path d="M-70 20a24 24 0 0 1 10-46 38 38 0 0 1 70-10 28 28 0 0 1 48 20 19 19 0 0 1 0 36Z" fill="#fff6e3" opacity=".75"/></g>`).join('')}${hill(330,'#e27d7f',50)}${hill(385,'#a8596c',-46)}<path d="M0 462H1400V560H0Z" fill="#5b3145"/><path d="M0 462H1400v8H0Z" fill="#ffc98a"/>`+[[8,1,110],[0,1,307],[5,1,504],[4,0,700],[1,1,896],[3,1,1093],[6,1,1290]].map(([i,l,x])=>stall(i,!!l,x,i===4?478:466,i===4?1.62:1.3)).join('')+[110,307,504,896,1093,1290].map(x=>`<path d="M${x-60} 470h150l60 60h-130Z" fill="#000" opacity=".13"/>`).join('')}
+
+$('dawn').style.cursor='pointer';$('dawn').addEventListener('click',e=>{sfx('win');sparks(e.clientX,e.clientY,70,true);tell('Sprinkles on the house!')});
+
+/* leak */
+$('cut').onclick=()=>{sfx('off');const o=$('lk').classList.toggle('off'),v=o?[31.6,68.3,68.9]:[84.2,65.3,68.1];$('cut').setAttribute('aria-pressed',o);$('cut').textContent=o?'Put the dish name back':'Take the dish name off';v.forEach((a,i)=>{$('m'+i).textContent=a.toFixed(1)+'%';$('b'+i).style.setProperty('--w',a+'%')});$('gap').textContent=o?'0.6 pts':'2.8 pts';$('gapt').textContent=o?"AD-extend's photo-only lead over Naive once every dish name is removed.":"AD-extend's photo-only lead over Naive with the original text."};
+{const L=[[0,85.6,'+2.8'],[25,63.7,'+1.3'],[50,42.1,'+0.6'],[75,20.7,'0.0'],[90,7.6,'0.0']],o=[7,2,16,11,4,19,9,0,13,6,17,3,10,14,1,18,8,12,5,15];
+const put=()=>{const a=L[+$('sw').value],k=a[0]/5;$('swv').textContent=a[0]+'%';$('tacc').textContent=a[1]+'%';$('adv').textContent=a[2];$('wall').innerHTML=o.map((r,i)=>{const d=i%10,b=r<k;return `<div class="${b?'bad':''}"><svg viewBox="-32 -50 64 52">${F[d]}</svg><span>${N[b?(d+3+i%4)%10:d]}</span></div>`}).join('')};$('sw').oninput=put;put()}
+
+/* the game: six honest signs, then three missing and three wrong, shuffled */
+{let k=0,q=[],ok={},fool=0,go=false,end=0,raf=0;const T=4500,sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const start=()=>{const d=sh([...N.keys()]);d.push(d[1],d[3]);q=[...Array(6).fill('t'),...sh(['n','n','n','w','w','w'])].map((ty,i)=>({a:d[i],ty}));k=0;ok={t:0,n:0,w:0};fool=0;$('gr').hidden=true;$('gi').hidden=true;$('gp').hidden=false;card()};
+const card=()=>{const c=q[k],o=sh([...N.keys()].filter(i=>i!==c.a));c.s=c.ty==='t'?c.a:c.ty==='w'?o[0]:null;c.o=sh([c.a,o[0],o[1],o[2]]);
+$('gn').textContent='Photo '+(k+1)+' of 12';$('gs').className='gsign'+(c.s===null?' dark':'');$('gs').textContent=c.s===null?'':N[c.s];$('gph').innerHTML=`<svg viewBox="-42 -58 84 66" role="img" aria-label="A blurred dish photo"><g>${F[c.a]}</g></svg>`;
+$('go4').innerHTML=c.o.map((i,j)=>`<button id="g-${j}" data-a="${i}">${N[i]}</button>`).join('');go=true;end=performance.now()+T;cancelAnimationFrame(raf);tick()};
+const tick=()=>{if(!go)return;if($('gt').checked)end=performance.now()+T;const l=Math.max(0,end-performance.now());$('gb').style.width=l/T*100+'%';if(l<=0)return pick(-1);raf=requestAnimationFrame(tick)};
+const pick=a=>{if(!go)return;go=false;cancelAnimationFrame(raf);const c=q[k],y=a===c.a;if(y)ok[c.ty]++;if(c.ty==='w'&&a===c.s)fool++;sfx(y?'ok':'no');[...$('go4').children].forEach(b=>{b.disabled=true;b.className=+b.dataset.a===c.a?'yes':+b.dataset.a===a?'bad':''});$('gph').classList.add('clear');if(y){const r=$('gph').getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,10)}
+setTimeout(()=>{$('gph').classList.remove('clear');if(++k<12)card();else done()},900)};
+const done=()=>{$('gp').hidden=true;$('gr').hidden=false;$('gbars').innerHTML=[['Signs told the truth',ok.t,6,'var(--butter)'],['No sign',ok.n,3,'#86dcc8'],['Signs were wrong',ok.w,3,'#ff5d47']].map(([a,b,n,c])=>`<div><span>${a}</span><b>${b} of ${n}</b><i><u style="width:${b/n*100}%;background:${c}"></u></i></div>`).join('');
+const good=!fool&&(ok.n+ok.w)/6>=ok.t/6;$('gmsg').textContent=fool?`You picked the false sign ${fool===1?'once':fool+' times'}. That is the trap: when signs are good, looking at the photo feels like wasted effort.`:good?'You kept looking at the photos, even while the signs were good. That is the habit modality dropout tries to teach.':'You did better while the signs were honest. A model that leans on strong text has the same trouble.';if(good){sfx('win');sparks(innerWidth/2,innerHeight*.45,80,true)}};
+$('g0').onclick=start;$('g1').onclick=start;$('go4').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.a)};document.addEventListener('keydown',e=>{if(go&&e.key>='1'&&e.key<='4'){const b=$('go4').children[e.key-1];if(b)pick(+b.dataset.a)}});
+$('gdemo').innerHTML=[6,2,0].map(i=>`<svg viewBox="-42 -58 84 66" aria-hidden="true"><g>${F[i]}</g></svg>`).join('')}
+
+/* natural dropout */
+{const A=[62.9,68,69.3,70.1],B=[67.5,68.1,68.4,68.7],m=[0,30,50,70];const dr=()=>{const s=$('nc'),w=s.clientWidth,h=330;if(!w)return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);const X=v=>46+v/70*(w-46-52),Y=v=>h-62-(v-62)/9*(h-110);
+const ln=(a,c)=>`<path d="M${a.map((v,i)=>X(m[i])+' '+Y(v)).join('L')}" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`+a.map((v,i)=>`<circle cx="${X(m[i])}" cy="${Y(v)}" r="7" fill="${c}"/>`).join('');
+s.innerHTML=[62,65,68,71].map(v=>`<path d="M46 ${Y(v)}H${w}" stroke="#10292d2e"/><text x="36" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="#10292d">${v}%</text>`).join('')+ln(A,'#10292d')+ln(B,'#d8321b')+`<text x="${X(0)+12}" y="${Y(62.9)+8}" font-size="15" font-weight="700" fill="#10292d">Zero-filling 62.9</text><text x="${X(0)}" y="${Y(70.2)}" font-size="15" font-weight="700" fill="#a92512">Adapter + dropout 67.5</text><text x="${X(70)+12}" y="${Y(70.1)+5}" font-size="15" font-weight="700" fill="#10292d">70.1</text><text x="${X(70)+12}" y="${Y(68.7)+5}" font-size="15" font-weight="700" fill="#a92512">68.7</text>`+m.map(v=>`<text x="${X(v)}" y="${h-34}" text-anchor="middle" font-size="14" fill="#10292d">${v}%</text>`).join('')+`<text x="${w/2}" y="${h-10}" text-anchor="middle" font-size="14" fill="#10292d">Stalls that never have text</text>`};const o2=new ResizeObserver(dr);o2.observe($('nc'))}
+
+$('refs').innerHTML=[['McMahan et al., 2017. FedAvg'],['Radford et al., 2021. CLIP'],['Hu et al., 2022. LoRA: the zero start'],['Neverova et al., 2016. ModDrop: modality dropout'],['Bao et al., 2023. PmcmFL','2312.13508'],['Phung et al., 2025. Fed-PRIME'],['Tran et al., 2023. 3FM','2312.10179'],['Wagner et al., 2025. Federated brain MRI with a new client'],['Wang et al., 2024. FedHKD'],['Wang et al., 2025. MMO-FL','2505.16138'],['Ma et al., 2022. Are multimodal transformers robust to missing modality?'],['Lu et al., 2023. FedCLIP','2302.13485'],['Wang et al., 2015. UPMC Food-101'],['Arevalo et al., 2017. MM-IMDb']].map(([a,u])=>`<li>${u?`<a href="https://arxiv.org/abs/${u}">${a}</a>`:a}</li>`).join('');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const o=b.textContent;try{await navigator.clipboard.writeText($(b.dataset.c).textContent);b.textContent='Copied'}catch(e){getSelection().selectAllChildren($(b.dataset.c));b.textContent='Selected, press Ctrl+C'}setTimeout(()=>b.textContent=o,1800)});
+
+/* chapters and scroll motion */
+{const ch=[['problem','The problem'],['before','Earlier work'],['turn','The turn'],['how','The model'],['market','The test'],['drop','Restarting'],['leak','The surprise'],['play','Your turn'],['nat','The loose end'],['end','The answer'],['rep','Run it yourself']];
+$('rope').innerHTML=ch.map(([a,b])=>`<li><a href="#${a}"><span>${b}</span></a></li>`).join('');const A=[...document.querySelectorAll('#rope a')];
+const ob=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){const k=ch.findIndex(c=>c[0]===x.target.id);A.forEach((a,j)=>{a.className=j<k?'past':j===k?'now':''})}}),{rootMargin:'-50% 0px -49% 0px'});ch.forEach(c=>ob.observe($(c[0])));
+if(window.gsap&&window.ScrollTrigger&&!calm){gsap.registerPlugin(ScrollTrigger);const sc=(t,v,o)=>gsap.from(t,{...v,ease:'none',scrollTrigger:{trigger:o||t,start:'top 96%',end:'top 52%',scrub:.8}});
+document.querySelectorAll('.bridge').forEach(b=>sc(b,{x:innerWidth<700?-24:-140}));
+document.querySelectorAll('.nt').forEach((n,i)=>sc(n,{y:150,rotation:i%2?16:-16},'.notes'));
+gsap.from('.stamp',{scale:3.2,rotation:30,duration:.45,ease:'back.out(1.6)',scrollTrigger:{trigger:'.notes',start:'top 38%'}});
+sc('.turnq .big',{scale:.62});
+document.querySelectorAll('.lit .g,#ol .g').forEach(g=>gsap.from(g.children,{scale:0,duration:.5,ease:'back.out(2)',stagger:{each:.035,grid:'auto',from:'start',axis:'x'},scrollTrigger:{trigger:g,start:'top 88%'}}));
+document.querySelectorAll('.need div').forEach((n,i)=>sc(n,{y:70+i*50},'.need'));
+document.querySelectorAll('.duel>div').forEach((n,i)=>sc(n,{x:i?90:-90},'.duel'));
+document.querySelectorAll('.do>div').forEach((n,i)=>sc(n,{y:60+i*40},'.do'));
+gsap.from('#sun',{y:330,ease:'none',scrollTrigger:{trigger:'#dawn',start:'top 95%',end:'bottom 100%',scrub:1}});
+gsap.to('#dawn .cl path',{x:i=>i%2?-60:60,duration:16,repeat:-1,yoyo:true,ease:'sine.inOut'});
+gsap.to('#scene',{yPercent:9,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+document.fonts?.ready.then(()=>ScrollTrigger.refresh())}}
+}
+</script></body></html>

@@ -255,7 +255,9 @@ def scenario_of(has_mod):
 
 # ---------------------------------------------------------------- main loop
 
-def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", verbose: bool = False) -> dict:
+def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", verbose: bool = False,
+        on_final=None) -> dict:
+    """on_final(model): gọi một lần với model chung sau round cuối (vd để lưu trọng số); không ảnh hưởng kết quả."""
     t_start = time.time()
     spec = get_method(method, cfg)
     seed = int(split["seed"])
@@ -335,6 +337,9 @@ def run(cfg: dict, split: dict, train, test, method: str, device: str = "cpu", v
                             "bytes_cum": int(bytes_cum), "sec": round(time.time() - tr0, 2)})
             if verbose:
                 print(f"  r{r:3d} {history[-1]}", flush=True)
+
+    if on_final is not None:
+        on_final(model)
 
     # ---------- đánh giá cuối
     per_client = []

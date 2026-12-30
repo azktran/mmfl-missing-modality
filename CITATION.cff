@@ -1,7 +1,15 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
 title: "Adding a Modality Mid-Training in Federated Learning: Who Gets Left Behind?"
+type: software
 authors:
-  - name: "Team (to be updated)"
-version: 0.1.0
-date-released: 2026-12-02
+  - {family-names: "Trần", given-names: "Minh Đức", affiliation: "Foreign Trade University"}
+  - {family-names: "Nguyễn", given-names: "Vũ Trí Hùng", affiliation: "Foreign Trade University"}
+  - {family-names: "Lê", given-names: "Hoàng Minh", affiliation: "Foreign Trade University"}
+  - {family-names: "Trần", given-names: "Anh Sơn", affiliation: "Foreign Trade University"}
+  - {family-names: "Nguyễn", given-names: "Đức Thắng", affiliation: "Foreign Trade University"}
+repository-code: "https://github.com/azktran/mmfl-missing-modality"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-30
+keywords: [federated learning, multimodal learning, missing modality, CLIP, adapters]

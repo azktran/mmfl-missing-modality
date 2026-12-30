@@ -1,4 +1,12 @@
 \section{Additional Results}\label{app:more}
+\input{tables/scenarios}
+\input{tables/natural_dropout}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.5\linewidth]{figures/alpha.pdf}
+  \caption{Drop (full minus image-only accuracy) across label-skew levels on Food-101.}
+  \label{fig:alpha}
+\end{figure}
 \input{tables/paired_seeds}
 \input{tables/appendix_k5_k8}
 \begin{figure}[h]
@@ -10,18 +18,36 @@
 \end{figure}
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.6\linewidth]{figures/mmimdb_new_modality.pdf}
+  \includegraphics[width=0.9\linewidth]{figures/mmimdb_new_modality.pdf}
   \caption{MM-IMDb: full-modality micro-F1 when text appears at 50\% of the clients (N1, mean of 3 seeds).}
   \label{fig:mmimdb-n1}
 \end{figure}
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.6\linewidth]{figures/txt_share.pdf}
+  \includegraphics[width=0.5\linewidth]{figures/txt_share.pdf}
   \caption{Food-101, N3: share of the fusion weights on the text embedding per round, for full-strength text ($s{=}0$)
   and weakened text ($s{=}0.9$), mean of 3 seeds.}
   \label{fig:txtshare}
 \end{figure}
+
+\subsection{Label skew and communication}\label{sec:res-skew}
+\textbf{Under strong label skew AD hurts fairness} (Fig.~\ref{fig:alpha}, Table~\ref{tab:app}). With $\alpha{=}0.1$
+(K6), FedAvg-0 is better on full inputs (86.6\% vs.\ 85.1\%) and AD widens the Gap from 23.4 to 28.4 points; with
+$\alpha{=}1.0$ and IID splits the two are within 0.7 points. With mixed missing modalities (K5) the two methods are
+again close (67.3\% vs.\ 67.0\% image-only).
+
+Communication is small for both because the encoders are frozen. FedAvg-0 sends 23.1\,MB per round (up and down, 10
+clients) and AD 32.4\,MB, since a client without text does not upload its text adapter. Fine-tuning CLIP ViT-B/32 instead
+would mean exchanging 151{,}277{,}313 parameters, 359 times the size of the AD model.
+
+\subsection{Two mechanisms that do not explain forgetting}\label{app:mech}
+We logged in every round (i) the share of the fusion weights that
+connect to the text embedding, and (ii) the cosine between the mean update of text-holding clients and of image-only
+clients on the shared layers. Neither separates Naive from AD-extend: at $s{=}0$ the text share ends at 0.40 for both
+(AD-extend even rises faster, Fig.~\ref{fig:txtshare}), and the updates of the two client groups agree (cosine
+0.53 for Naive, 0.57 for AD-extend) at every $s$. Forgetting is therefore not a matter of the fusion layer moving its
+weight to text, nor of the two groups pulling in opposite directions.
 
 \section{Hyper-parameter Selection}\label{app:tune}
 Table~\ref{tab:tune} lists the eight tuning runs per dataset, scored on the validation split of K2 (seed 0). The
@@ -52,7 +78,7 @@ AD, lr $10^{-3}$ & $p{=}0.5$ & \textbf{90.5} & \textbf{67.1} & 64.8 & 54.7 \\
 \end{table}
 
 \section{Reproducibility}\label{app:repro}
-Code and results: \url{https://github.com/azktran/mmfl-missing-modality}.
+\codelink
 \begin{itemize}
   \item \nolinkurl{notebooks/kaggle_full_pipeline.ipynb}: extracts the Food-101 embeddings, builds the client
   partitions, tunes on validation and runs all 122 runs.
@@ -66,6 +92,6 @@ Code and results: \url{https://github.com/azktran/mmfl-missing-modality}.
   case-insensitively at word boundaries), re-encodes only the text (\nolinkurl{scripts/encode_text_only.py}) and runs
   the 15 runs of Table~\ref{tab:leak}; \nolinkurl{notebooks/kaggle_mmimdb_unimodal.ipynb} runs the 6 image-only and
   text-only FL runs on MM-IMDb. Both are summarised by \nolinkurl{scripts/analyze_extra.py}.
-  \item \nolinkurl{results/runs.jsonl} and \nolinkurl{results/mmimdb/runs.jsonl}: every run; the tables in this paper
+  \item \nolinkurl{results/runs.jsonl} and \nolinkurl{results/mmimdb/runs.jsonl}: the logged runs; the tables in this paper
   are generated from them by \nolinkurl{scripts/make_paper_tables.py} and \nolinkurl{scripts/make_mmimdb_table.py}.
 \end{itemize}

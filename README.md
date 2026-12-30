@@ -1,87 +1,123 @@
-# Robust Multimodal Federated Learning with Missing Modalities
+# Adding a Modality Mid-Training in Federated Learning: Who Gets Left Behind?
 
-Mã nguồn cho project nghiên cứu: huấn luyện liên kết (federated learning) một mô hình đa modality (ảnh + chữ) khi một phần client bị thiếu modality.
+Trần Minh Đức, Nguyễn Vũ Trí Hùng, Lê Hoàng Minh, Trần Anh Sơn, Nguyễn Đức Thắng · Foreign Trade University, Hanoi
 
-> Trạng thái: đang phát triển. Paper, website và model sẽ được bổ sung link khi phát hành.
+A federation trains an image model. Halfway through, some clients also get text. What happens to the clients that never do?
 
-## Cấu trúc thư mục
+| Paper | Website | Poster | Replication guide |
+|---|---|---|---|
+| [PDF](paper/main.pdf) · [LaTeX](paper/) | [source](website/) | [A0 PDF](poster/poster_A0.pdf) | [REPRODUCE.md](REPRODUCE.md) (Vietnamese) |
 
-```
-configs/default.yaml      mọi tham số mặc định
-configs/exp/K0–K8, N1–N3  12 kịch bản (thiếu modality; modality mới xuất hiện giữa chừng)
-scripts/                  fetch_upmc_metadata · extract_embeddings · prepare_data · run_experiment · run_plan
-                          make_table · make_figures · benchmark_round · make_run_plan
-src/mmfl/
-  data/                   nạp embedding, chia client, lịch modality
-  fl/simulator.py         mô phỏng FL tuần tự + gộp FedAvg (có bản theo modality)
-  models/reference.py     adapter dư + fusion + head; prototype completion; modality dropout
-  methods/registry.py     16 phương pháp/biến thể = tổ hợp tuỳ chọn trên cùng simulator
-  eval/metrics.py         acc, macro-F1, Drop, Ret, Gap, round/byte tới ngưỡng
-  runner.py               config → split → simulator → một dòng JSONL
-notebooks/kaggle_full_pipeline.ipynb   chạy toàn bộ trên Kaggle (GPU miễn phí)
-docs/                     baselines, evaluation, data_pipeline, compute_budget, new_modality, scenarios
-results/                  run_plan.csv, thống kê split, bảng/hình (results/synthetic/ = chạy thử, KHÔNG phải kết quả)
-```
+## Findings
 
-## Cài đặt
+Image-only accuracy on UPMC Food-101, 80% of clients gain text at round 25 (scenario N3, mean of 3 seeds):
+
+| Way of adding text | Round 24 | Round 26 | Round 50 |
+|---|---|---|---|
+| **Retrain**: start again with both inputs | 68.0 | 34.5 | 67.0 |
+| **Naive**: keep the model, attach a randomly initialised text adapter | 67.9 | 66.7 | 65.3 |
+| **AD-extend**: the new adapter starts as the identity, with modality dropout | 68.0 | 67.4 | **68.1** |
+
+- Retraining roughly halves image-only performance right after the switch, on both datasets.
+- Naive extension leaves image-only clients behind on Food-101 when most clients adopt text. This does not happen on MM-IMDb.
+- The effect follows the label information in the text: 76% of the Food-101 texts contain the dish name. Removing the names shrinks the advantage of AD-extend from 2.8 to 0.6 points.
+- Clients that miss a modality act as natural dropout. At 50% missing, dropout is the useful component, not the adapter.
+- No method narrows the gap of about 22 points between clients with and without text.
+
+## Setup
+
+| | |
+|---|---|
+| Datasets | [UPMC Food-101](https://visiir.isir.upmc.fr/explore): 101 classes, 67,972 train and 22,716 test pairs. [MM-IMDb](https://github.com/johnarevalo/gmu-mmimdb): 23 genres, multi-label |
+| Encoder | [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32), frozen, embeddings computed once |
+| Model | per-modality residual adapter 512→64→512, mask, fusion layer 1026→256, linear head; 421,093 trainable parameters |
+| Federation | 10 simulated clients, all in every round, FedAvg, 50 rounds, 1 local epoch; Dirichlet label split, α = 0.5 (also 0.1, 1.0 and IID) |
+| Optimiser | Adam, learning rate 0.003, batch size 64 |
+| Modality dropout | p = 0.5 on Food-101, 0.3 on MM-IMDb |
+| Tuning | learning rate from {3e-4, 1e-3, 3e-3}, p from {0.1, 0.3, 0.5}, on a 10% validation split (K2, seed 0) |
+| Scenarios | K0–K8: some clients miss a modality for the whole run. N1, N2, N3: text arrives at round 25 at 50, 20, 80% of clients |
+| Seeds | 0, 1, 2 |
+| Hardware | Kaggle, 2×T4; about one minute per run, 235 runs |
+
+Every setting is in [`configs/`](configs/); `configs/exp/<scenario>.yaml` overrides `configs/default.yaml`. The learning rate and dropout rate above are passed with `--set`.
+
+## Replicate
 
 ```bash
 git clone https://github.com/azktran/mmfl-missing-modality
 cd mmfl-missing-modality
-pip install -r requirements.txt && pip install -e .
-pytest                      # 52 test, khoảng 20 giây trên CPU
+pip install -r requirements.txt -r requirements-dev.txt && pip install -e .     # Python 3.10 or newer
+python -m pytest -q                                                              # 53 tests, CPU is enough
 ```
 
-## Tái lập toàn bộ kết quả
+**On Kaggle (recommended).** Open [`notebooks/kaggle_full_pipeline.ipynb`](notebooks/kaggle_full_pipeline.ipynb), add the UPMC Food-101 images as input, turn on GPU T4 x2 and Internet, and choose Run All. It takes about 5 to 6 hours.
 
-Hướng dẫn đầy đủ cho 3 đợt chính (214 lần chạy) và 2 thí nghiệm bổ sung ngày 18/12 (21 lần chạy, tổng 235), kể cả cách kiểm tra số có khớp bài không: **[REPRODUCE.md](REPRODUCE.md)**.
-
-Cách nhanh nhất: mở `notebooks/kaggle_full_pipeline.ipynb` trên Kaggle (GPU + Internet + thêm dataset UPMC Food-101), Run All.
-Chạy tay từng bước:
+**By hand (Food-101):**
 
 ```bash
-python scripts/fetch_upmc_metadata.py --out data/upmc_meta            # nhãn + chữ (67.972 train / 22.716 test)
-python scripts/extract_embeddings.py --images <thư mục images> --meta data/upmc_meta --out feats   # cần GPU
-python scripts/prepare_data.py --labels feats/train_y.npy --scenarios configs/exp/*.yaml
-python scripts/run_plan.py --feats feats --rq tune --out results/runs.jsonl            # chỉnh lr, p trên validation
-python scripts/choose_hparams.py results/runs.jsonl                                   # → CHỌN: train.lr=… method.p_drop=…
-python scripts/run_plan.py --feats feats --skip_rq tune --set train.lr=… method.p_drop=… --out results/runs.jsonl
-python scripts/make_table.py results/runs.jsonl --outdir results/tables              # summary.md + main.tex
-python scripts/make_figures.py results/runs.jsonl --outdir results/figures           # missing_rate, new_modality, alpha, comm
+python scripts/fetch_upmc_metadata.py --out data/upmc_meta                 # labels and text
+python scripts/extract_embeddings.py --images <images folder> --meta data/upmc_meta --out feats    # needs a GPU
+python scripts/prepare_data.py --labels feats/train_y.npy --scenarios configs/exp/*.yaml           # client partitions
+python scripts/run_plan.py --feats feats --rq tune --out results/new/runs.jsonl
+python scripts/choose_hparams.py results/new/runs.jsonl                    # expected: train.lr=0.003 method.p_drop=0.5
+python scripts/run_plan.py --feats feats --skip_rq tune --set train.lr=0.003 method.p_drop=0.5 --out results/new/runs.jsonl
+python scripts/make_table.py results/new/runs.jsonl --outdir results/new/tables
+python scripts/make_figures.py results/new/runs.jsonl --outdir results/new/figures
 ```
 
-Một lần chạy lẻ:
+One run: `python scripts/run_experiment.py --feats feats --config configs/exp/N3.yaml --set method.name=ad_extend train.lr=0.003 method.p_drop=0.5 seed=0 -v`
 
-```bash
-python scripts/run_experiment.py --feats feats --config configs/exp/K2.yaml --set method.name=adapter seed=0 -v
-```
+Write new results to a new file, as above. `run_plan.py` skips runs that are already in the output file, and `results/runs.jsonl` holds ours.
 
-Thử code khi chưa có embedding thật (embedding GIẢ trên nhãn thật, không phải kết quả). Cần nhãn thật trước, và phải
-ghi ra **thư mục mới**: `results/synthetic/runs.jsonl` đã có sẵn trong repo, nếu ghi vào đó thì `run_plan.py` coi cả
-122 cấu hình là đã xong và không chạy gì (nó tự bỏ qua các lần chạy đã có để chạy tiếp được khi bị ngắt).
+| Experiment | Notebook | Runs | Our results |
+|---|---|---|---|
+| Food-101, all scenarios | `kaggle_full_pipeline.ipynb` | 122 | `results/runs.jsonl` |
+| MM-IMDb | `kaggle_mmimdb.ipynb` | 44 | `results/mmimdb/runs.jsonl` |
+| Text strength | `kaggle_text_strength.ipynb` | 48 | `results/text_strength/runs.jsonl` |
+| Dish names removed | `kaggle_text_leak.ipynb` | 15 | `results/text_leak/summary.md` |
+| MM-IMDb, single modality | `kaggle_mmimdb_unimodal.ipynb` | 6 | `results/mmimdb/unimodal_summary.md` |
 
-```bash
-python scripts/fetch_upmc_metadata.py --out data/upmc_meta
-python scripts/run_plan.py --synthetic --subsample 0.3 --splits /tmp/thu/splits --set fl.rounds=8 --n_t0 4 \
-    --out /tmp/thu/runs.jsonl
-```
+The exact client partitions of all 12 Food-101 scenarios are in `results/splits_food101.zip`. The hashes of our embeddings are in `results/feats_food101.sha256`. [REPRODUCE.md](REPRODUCE.md) covers MM-IMDb, determinism and how to check your numbers.
 
-| Bảng/hình trong bài | Lệnh sinh ra |
+## Data and weights on Hugging Face
+
+[`notebooks/kaggle_export_hf.ipynb`](notebooks/kaggle_export_hf.ipynb) retrains seven main models, checks them against `results/runs.jsonl`, and uploads the weights, partitions, logs and CLIP embeddings. Original images and texts are not redistributed.
+
+## Code layout
+
+| Path | Content |
 |---|---|
-| Bảng chính (RQ1, K2) | `make_table.py` → `results/tables/main.tex` |
-| Tỉ lệ thiếu, độ lệch dữ liệu, chi phí truyền, RQ6 | `make_table.py` → `summary.md`; `make_figures.py` |
-| Hình modality mới (RQ6) | `make_figures.py` → `new_modality.pdf` |
+| `src/mmfl/fl/simulator.py` | sequential federated simulator, modality-aware aggregation |
+| `src/mmfl/models/reference.py` | residual adapters, fusion model, modality dropout, prototype baseline |
+| `src/mmfl/methods/registry.py` | every method as a set of options on the same simulator |
+| `src/mmfl/data/` | embeddings, client partitions, modality schedule |
+| `scripts/`, `notebooks/` | data preparation, runs, tables, figures |
+| `docs/` | design notes and result reports (Vietnamese) |
 
-## Đóng góp
+## Citation
 
-Đọc [CONTRIBUTING.md](CONTRIBUTING.md) trước khi tạo nhánh hoặc PR.
+```bibtex
+@misc{tran2026adding,
+  title  = {Adding a Modality Mid-Training in Federated Learning: Who Gets Left Behind?},
+  author = {Trần, Minh Đức and Nguyễn, Vũ Trí Hùng and Lê, Hoàng Minh and Trần, Anh Sơn and Nguyễn, Đức Thắng},
+  year   = {2026},
+  note   = {Course project, Foreign Trade University},
+  url    = {https://github.com/azktran/mmfl-missing-modality}
+}
+```
 
-## Liên kết
+## References
 
-- Paper (arXiv): đang cập nhật
-- Website: đang cập nhật
-- Dataset split và model (HuggingFace): đang cập nhật
+- McMahan et al. Communication-Efficient Learning of Deep Networks from Decentralized Data. AISTATS 2017. [arXiv:1602.05629](https://arxiv.org/abs/1602.05629)
+- Radford et al. Learning Transferable Visual Models From Natural Language Supervision. ICML 2021. [arXiv:2103.00020](https://arxiv.org/abs/2103.00020)
+- Wang et al. Recipe Recognition with Large Multimodal Food Dataset. ICME Workshops 2015.
+- Arevalo et al. Gated Multimodal Units for Information Fusion. ICLR Workshop 2017. [arXiv:1702.01992](https://arxiv.org/abs/1702.01992)
+- Li et al. Federated Optimization in Heterogeneous Networks. MLSys 2020. [arXiv:1812.06127](https://arxiv.org/abs/1812.06127)
+- Bao et al. Multimodal Federated Learning with Missing Modality via Prototype Mask and Contrast. 2023. [arXiv:2312.13508](https://arxiv.org/abs/2312.13508)
+- Tran and Shah. 3FM: Multi-modal Meta-learning for Federated Tasks. 2023. [arXiv:2312.10179](https://arxiv.org/abs/2312.10179)
 
-## Trích dẫn
+The full list is in [`paper/refs.bib`](paper/refs.bib). The PmcmFL-style and Meta-Adapter baselines are our own simplified versions, not the authors' code.
 
-Xem [CITATION.cff](CITATION.cff).
+## Licence and AI use
+
+Code: [MIT](LICENSE). The datasets keep their own terms. Most of the code and part of the text were written with an AI assistant and checked by the authors.

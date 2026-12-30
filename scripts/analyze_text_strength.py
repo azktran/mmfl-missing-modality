@@ -29,7 +29,9 @@ def main():
     ap.add_argument("--outdir", default="results/text_strength")
     ap.add_argument("--extra", nargs=4, action="append", default=[], metavar=("X", "Y", "ERR", "LABEL"),
                     help="thêm một điểm đo từ thí nghiệm khác, vd chữ đã xoá tên món: --extra -39.3 0.59 0.22 'names removed'")
+    ap.add_argument("--compact", action="store_true", help="khổ nhỏ, chữ to, không tiêu đề: dùng cho bài báo")
     a = ap.parse_args()
+    small = (3.7, 2.5) if a.compact else (5.2, 3.4)
     runs = [json.loads(x) for x in open(a.runs, encoding="utf-8") if x.strip()]
     if any(r.get("synthetic") for r in runs):
         print("CẢNH BÁO: có kết quả embedding GIẢ")
@@ -91,21 +93,26 @@ def main():
                         round(r["naive_forget"][0], 2), round(r["naive_full"][0], 2), round(r["ad_extend_full"][0], 2)])
     print("\n".join(md))
 
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    fig, ax = plt.subplots(figsize=small)
     x = np.array([r["advantage"] for r in rows])
     y = np.array([r["gain"][0] for r in rows])
     e = np.array([r["gain"][1] for r in rows])
     ax.axhline(0, color="#999999", lw=1)
     ax.errorbar(x, y, yerr=e, color="#f47230", marker="s", lw=2, ms=6, capsize=3)
     for r, xi, yi in zip(rows, x, y):
-        ax.annotate(f"s={r['s']:g}", (xi, yi), xytext=(4, 6), textcoords="offset points", fontsize=8, color="#333333")
+        ax.annotate(f"s={r['s']:g}", (xi, yi), xytext=(5, -11) if yi > 0.3 else (-6, 8),
+                    textcoords="offset points", fontsize=8, color="#333333")
     for ex in a.extra:
         xe, ye, ee = map(float, ex[:3])
         ax.errorbar([xe], [ye], yerr=[ee], color="#1f6f8b", marker="D", ms=7, capsize=3, lw=0, elinewidth=1.5)
         ax.annotate(ex[3], (xe, ye), xytext=(-48, 16), textcoords="offset points", fontsize=8, color="#1f6f8b")
-    ax.set_title("Benefit of AD-extend over Naive at N3", color="#333333", fontsize=11, loc="left")
-    ax.set_xlabel("Text advantage: Text-only FL − Image-only FL (points)", color="#333333")
-    ax.set_ylabel("Image-only acc., AD-extend − Naive", color="#333333")
+    if a.compact:
+        ax.set_xlim(right=max(x) + 14)
+    else:
+        ax.set_title("Benefit of AD-extend over Naive at N3", color="#333333", fontsize=11, loc="left")
+    ax.set_xlabel("Text-only FL − Image-only FL (points)" if a.compact
+                  else "Text advantage: Text-only FL − Image-only FL (points)", color="#333333")
+    ax.set_ylabel("AD-extend − Naive (points)" if a.compact else "Image-only acc., AD-extend − Naive", color="#333333")
     ax.grid(True, color="#e6e6e6", lw=0.8)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
@@ -116,7 +123,7 @@ def main():
     plt.close(fig)
 
     # Hình cơ chế: txt_share theo round, s nhỏ nhất và lớn nhất (mức chữ mạnh / yếu)
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    fig, ax = plt.subplots(figsize=small)
     for s_, ls in ((levels[0], "-"), (levels[-1], "--")):
         for m, col in (("naive", "#6a4ce2"), ("ad_extend", "#f47230")):
             H = [{h["round"]: h.get("txt_share") for h in r["history"]} for r in g[(m, s_)]]

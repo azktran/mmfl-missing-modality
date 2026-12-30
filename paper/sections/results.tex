@@ -20,8 +20,8 @@ N3).
 \input{tables/new_modality}
 
 \subsection{Missing clients as natural dropout}\label{sec:res-natural}
-\textbf{The benefit of modality dropout shrinks as more clients miss a modality} (Table~\ref{tab:natural},
-Fig.~\ref{fig:natural}). When no client misses text (K0), AD raises image-only accuracy from 62.9\% to 67.5\% (+4.5)
+\textbf{The benefit of modality dropout shrinks as more clients miss a modality} (Fig.~\ref{fig:natural},
+Table~\ref{tab:natural} in Appendix~\ref{app:more}). When no client misses text (K0), AD raises image-only accuracy from 62.9\% to 67.5\% (+4.5)
 over zero-filling; at 30\% missing the two are tied (+0.1), and at 50\% and 70\% AD is lower ($-0.9$, $-1.4$). At the
 same time, the image-only accuracy of FedAvg-0 itself \emph{rises} with the missing rate, from 62.9\% to 70.1\%: clients
 without text train the shared model on images alone, which is what artificial dropout simulates. The same mechanism
@@ -37,13 +37,22 @@ Because AD adds both adapters and dropout, its gain mixes the two. At K2, where 
 adapters still improves image-only accuracy over zero-filling by 1.4 points (Sec.~\ref{sec:res-ablation}); the
 negative $\Delta$ of AD at 50--70\% thus comes partly from the adapters. The honest summary is that the gain of dropout
 shrinks with the missing rate rather than disappears.
+
 \begin{figure}[t]
+  \begin{minipage}[t]{0.47\linewidth}
   \centering
-  \includegraphics[width=0.6\linewidth]{figures/missing_rate.pdf}
+  \includegraphics[width=\linewidth]{figures/missing_rate.pdf}
   \caption{Image-only accuracy on Food-101 as the share of clients missing text grows (mean $\pm$ s.d., 3 seeds).}
   \label{fig:natural}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.5\linewidth}
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/text_strength.pdf}
+  \caption{Food-101, N3: image-only accuracy of AD-extend minus Naive (per-seed, mean $\pm$ s.d.) against how much
+  stronger text is than images. Labels: fraction $s$ of replaced text; diamond: class names removed (Table~\ref{tab:leak}).}
+  \label{fig:strength}
+  \end{minipage}
 \end{figure}
-\input{tables/natural_dropout}
 
 \subsection{Which component helps?}\label{sec:res-ablation}
 \textbf{In the main scenario K2 the useful component is dropout, not the adapter} (Table~\ref{tab:k2}). AD does not
@@ -54,24 +63,9 @@ model on all three (92.4/70.7/84.5\%). Its image-only accuracy is close to that 
 (89.8\% full) does not help with this level of skew. The prototype baseline improves text-only accuracy slightly but
 lowers image-only accuracy to 61.3\% and widens the Gap to 33.2 points, and Meta-Adapter (66.1\% image-only) is below
 AD. For all other federated methods the Gap between clients with and without text stays between 21.9 and 24.0 points;
-no method we tried narrows it.
+no method we tried narrows it. Under strong label skew ($\alpha{=}0.1$) AD even widens the Gap, from 23.4 to 28.4 points;
+Appendix~\ref{sec:res-skew} gives these results and the communication cost.
 \input{tables/main_k2}
-
-\subsection{Label skew and communication}\label{sec:res-skew}
-\textbf{Under strong label skew AD hurts fairness} (Fig.~\ref{fig:alpha}, Table~\ref{tab:app}). With $\alpha{=}0.1$
-(K6), FedAvg-0 is better on full inputs (86.6\% vs.\ 85.1\%) and AD widens the Gap from 23.4 to 28.4 points; with
-$\alpha{=}1.0$ and IID splits the two are within 0.7 points. With mixed missing modalities (K5) the two methods are
-again close (67.3\% vs.\ 67.0\% image-only).
-
-Communication is small for both because the encoders are frozen. FedAvg-0 sends 23.1\,MB per round (up and down, 10
-clients) and AD 32.4\,MB, since a client without text does not upload its text adapter. Fine-tuning CLIP ViT-B/32 instead
-would mean exchanging 151{,}277{,}313 parameters, 359 times the size of the AD model.
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.6\linewidth]{figures/alpha.pdf}
-  \caption{Drop (full minus image-only accuracy) across label-skew levels on Food-101.}
-  \label{fig:alpha}
-\end{figure}
 
 \subsection{Replication on MM-IMDb}\label{sec:res-mmimdb}
 \textbf{The failure of re-training, the value of dropout and the strength of AD-extend replicate; Naive forgetting at
@@ -130,24 +124,12 @@ K2 & FedAvg-0 & full / image / text & 92.2 / 69.3 / 82.8 & 76.1 / 70.2 / 20.7 \\
 N3 & Naive & full / image & 92.3 / 65.3 & 75.1 / 68.3 \\
 N3 & AD-extend & full / image & 92.6 / 68.1 & 75.8 / 68.9 \\
 \midrule
-\multicolumn{3}{l}{N3, AD-extend $-$ Naive on image-only inputs (per seed)} & +3.2 / +3.0 / +2.3 & +0.8 / +0.4 / +0.5 \\
+\multicolumn{3}{l}{N3, AD-extend $-$ Naive on image-only inputs (per seed)} & +3.2 / +3.0 / +2.2 & +0.8 / +0.4 / +0.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Two simple mechanisms do not explain it.} We logged in every round (i) the share of the fusion weights that
-connect to the text embedding, and (ii) the cosine between the mean update of text-holding clients and of image-only
-clients on the shared layers. Neither separates Naive from AD-extend: at $s{=}0$ the text share ends at 0.40 for both
-(AD-extend even rises faster, Fig.~\ref{fig:txtshare}), and the updates of the two client groups agree (cosine
-0.53 for Naive, 0.57 for AD-extend) at every $s$. Forgetting is therefore not a matter of the fusion layer moving its
-weight to text, nor of the two groups pulling in opposite directions. A remaining explanation, consistent with
-Sec.~\ref{sec:res-natural}, is that at N3 only 20\% of the clients still produce image-only inputs, and modality dropout
-in AD-extend supplies the missing ones; we leave a direct test of this to future work.
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.6\linewidth]{figures/text_strength.pdf}
-  \caption{Food-101, N3: image-only accuracy of AD-extend minus Naive (per-seed difference, mean $\pm$ s.d.) against
-  how much stronger text is than images (Text-only FL $-$ Image-only FL). Labels give the fraction $s$ of replaced
-  text; the diamond is the separate run in which all class names were removed from the text (Table~\ref{tab:leak}).}
-  \label{fig:strength}
-\end{figure}
+\textbf{Two simple mechanisms do not explain it} (Appendix~\ref{app:mech}). The fusion layer does not move more weight to
+text under Naive than under AD-extend, and the updates of clients with and without text do not pull in opposite directions. A
+remaining explanation, consistent with Sec.~\ref{sec:res-natural}, is that at N3 only 20\% of the clients still produce image-only
+inputs, and modality dropout in AD-extend supplies the missing ones. We have not tested this directly.

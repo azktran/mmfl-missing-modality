@@ -2,7 +2,7 @@
 We consider $K$ clients, each with a local dataset $D_k$ of image--text pairs and a set of available modalities
 $\mathcal{M}_k(t) \subseteq \{\text{img}, \text{txt}\}$ that may depend on the training round $t$. A client uses only the
 modalities in $\mathcal{M}_k(t)$, both for local training and when it later uses the shared model. The server runs $R$
-rounds of federated training and produces one shared model. Table~\ref{tab:scenarios} lists the scenarios.
+rounds of federated training and produces one shared model. Table~\ref{tab:scenarios} (Appendix~\ref{app:more}) lists the scenarios.
 
 \paragraph{Client-level missing modality (K0--K8).}
 $\mathcal{M}_k(t)$ is constant over time. In K1--K3 a fraction of 30/50/70\% of the clients has no text; in K4 half of
@@ -24,4 +24,3 @@ $T_0$ until it first reaches 95\% of its final value.
 (c)~\emph{Fairness}: clients without the new modality should not fall behind; we report the final image-only score and
 the gap between clients with and without text (Sec.~\ref{sec:exp}).
 
-\input{tables/scenarios}

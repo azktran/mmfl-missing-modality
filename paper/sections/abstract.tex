@@ -14,5 +14,5 @@ names alone predicts 75\% of the test labels; removing the names cuts text-only 
 effect from 2.8 to 0.6 points. We further observe that clients that miss a modality act as \emph{natural modality
 dropout}: the image-only gain of adapters with dropout over zero-filling shrinks as more clients miss text (Food-101: +4.5
 points with no missing clients, $-0.9$ at 50\%; MM-IMDb: +3.5 to +2.1), and ablations on both datasets show that
-dropout, not the adapter, is the useful component. Code, client partitions and all 235 runs are released.
+dropout, not the adapter, is the useful component. Code, client partitions and run logs are released.
 \end{abstract}

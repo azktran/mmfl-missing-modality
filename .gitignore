@@ -25,6 +25,7 @@ results/*
 !results/main_table_template.tex
 !results/*.csv
 !results/*.json
+!results/splits_food101.zip
 !results/synthetic/
 !results/synthetic/**
 !results/runs.jsonl

@@ -52,7 +52,8 @@ def config_hash(cfg: dict) -> str:
     return hashlib.sha1(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:10]
 
 
-def run_one(config_path, overrides, train, test, device="cpu", splits_dir="data/splits", verbose=False) -> dict:
+def run_one(config_path, overrides, train, test, device="cpu", splits_dir="data/splits", verbose=False,
+            on_final=None) -> dict:
     cfg = load_config(config_path, overrides)
     seed = int(cfg["seed"])
     set_seed(seed)
@@ -60,7 +61,8 @@ def run_one(config_path, overrides, train, test, device="cpu", splits_dir="data/
     frac = float(cfg.get("data", {}).get("text_corrupt", 0) or 0)
     if frac > 0:  # thí nghiệm độ mạnh của chữ: làm yếu chữ ở cả train lẫn test (seed khác nhau cho hai tập)
         train, test = corrupt_text(train, frac, 1234), corrupt_text(test, frac, 4321)
-    res = run(cfg, split, train, test, cfg["method"]["name"], device=device, verbose=verbose)
+    res = run(cfg, split, train, test, cfg["method"]["name"], device=device, verbose=verbose,
+              on_final=on_final)
     res["config_hash"] = config_hash(cfg)
     res["text_corrupt"] = frac
     res["deterministic"] = deterministic_requested()
