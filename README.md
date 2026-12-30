@@ -4,9 +4,9 @@ Trần Minh Đức, Nguyễn Vũ Trí Hùng, Lê Hoàng Minh, Trần Anh Sơn, N
 
 A federation trains an image model. Halfway through, some clients also get text. What happens to the clients that never do?
 
-| Paper | Website | Poster | Replication guide |
-|---|---|---|---|
-| [PDF](paper/main.pdf) · [LaTeX](paper/) | [source](website/) | [A0 PDF](poster/poster_A0.pdf) | [REPRODUCE.md](REPRODUCE.md) (Vietnamese) |
+| Paper | Website | Poster | Dataset | Model weights | Replication guide |
+|---|---|---|---|---|---|
+| [PDF](paper/main.pdf) · [LaTeX](paper/) | [source](website/) | [A0 PDF](poster/poster_A0.pdf) | [Hugging Face](https://huggingface.co/datasets/azkhaizio/mmfl-food101-missing-splits) | [Hugging Face](https://huggingface.co/azkhaizio/mmfl-adapter-food101) | [REPRODUCE.md](REPRODUCE.md) (Vietnamese) |
 
 ## Findings
 
@@ -74,14 +74,17 @@ Write new results to a new file, as above. `run_plan.py` skips runs that are alr
 | Food-101, all scenarios | `kaggle_full_pipeline.ipynb` | 122 | `results/runs.jsonl` |
 | MM-IMDb | `kaggle_mmimdb.ipynb` | 44 | `results/mmimdb/runs.jsonl` |
 | Text strength | `kaggle_text_strength.ipynb` | 48 | `results/text_strength/runs.jsonl` |
-| Dish names removed | `kaggle_text_leak.ipynb` | 15 | `results/text_leak/summary.md` |
-| MM-IMDb, single modality | `kaggle_mmimdb_unimodal.ipynb` | 6 | `results/mmimdb/unimodal_summary.md` |
+| Dish names removed | `kaggle_text_leak.ipynb` | 15 | `results/text_leak/summary.md`, [log](https://huggingface.co/datasets/azkhaizio/mmfl-food101-missing-splits/blob/main/runs/food101_names_removed.jsonl) |
+| MM-IMDb, single modality | `kaggle_mmimdb_unimodal.ipynb` | 6 | `results/mmimdb/unimodal_summary.md`, [log](https://huggingface.co/datasets/azkhaizio/mmfl-food101-missing-splits/blob/main/runs/mmimdb_unimodal.jsonl) |
 
 The exact client partitions of all 12 Food-101 scenarios are in `results/splits_food101.zip`. The hashes of our embeddings are in `results/feats_food101.sha256`. [REPRODUCE.md](REPRODUCE.md) covers MM-IMDb, determinism and how to check your numbers.
 
 ## Data and weights on Hugging Face
 
-[`notebooks/kaggle_export_hf.ipynb`](notebooks/kaggle_export_hf.ipynb) retrains seven main models, checks them against `results/runs.jsonl`, and uploads the weights, partitions, logs and CLIP embeddings. Original images and texts are not redistributed.
+- **[Dataset](https://huggingface.co/datasets/azkhaizio/mmfl-food101-missing-splits)**: the partitions of all 12 Food-101 scenarios, CLIP embeddings of the 90,688 pairs, and the logs of all 235 runs. Original images and texts are not redistributed.
+- **[Model weights](https://huggingface.co/azkhaizio/mmfl-adapter-food101)**: seven models (seed 0), each about 1.7 MB or less. Retrained for release on 2×T4, they match the scores in `results/runs.jsonl` exactly.
+
+[`notebooks/kaggle_export_hf.ipynb`](notebooks/kaggle_export_hf.ipynb) builds and uploads both.
 
 ## Code layout
 
