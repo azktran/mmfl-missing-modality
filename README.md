@@ -6,7 +6,7 @@ A federation trains an image model. Halfway through, some clients also get text.
 
 | Paper | Website | Poster | Dataset | Model weights | Replication guide |
 |---|---|---|---|---|---|
-| [PDF](paper/main.pdf) · [LaTeX](paper/) | [source](website/) | [A0 PDF](poster/poster_A0.pdf) | [Hugging Face](https://huggingface.co/datasets/azkhaizio/mmfl-food101-missing-splits) | [Hugging Face](https://huggingface.co/azkhaizio/mmfl-adapter-food101) | [REPRODUCE.md](REPRODUCE.md) (Vietnamese) |
+| [PDF](paper/main.pdf) · [LaTeX](paper/) | [live page](https://claude.ai/artifact/KLxJcYyY8mUKz5bpUr23UL) · [source](website/) | [A0 PDF](poster/poster_A0.pdf) | [Hugging Face](https://huggingface.co/datasets/azkhaizio/mmfl-food101-missing-splits) | [Hugging Face](https://huggingface.co/azkhaizio/mmfl-adapter-food101) | [REPRODUCE.md](REPRODUCE.md) (Vietnamese) |
 
 ## Findings
 
